@@ -1,0 +1,47 @@
+{
+  "name": "Polymarket & Kalshi Cross-Venue Odds Spread Monitor (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 2 }]
+        }
+      },
+      "name": "Every 2 Hours Odds Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~polymarket-kalshi-prediction-market-odds-arbitrage/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"query\": \"\",\n  \"exchanges\": [\"polymarket\", \"kalshi\"],\n  \"maxMarketsPerExchange\": 15,\n  \"minVolumeUsd\": 10000,\n  \"timeoutSecs\": 12\n}"
+      },
+      "name": "Run Polymarket & Kalshi Odds Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    exchange: i.json.exchange,\n    question: i.json.question,\n    yesProbPct: i.json.yes_prob_pct,\n    volume24hUsd: i.json.volume_24h_usd,\n    volumeTotalUsd: i.json.volume_total_usd,\n    arbitrageSpreadPct: i.json.arbitrage_spread_pct\n  }\n}));"
+      },
+      "name": "Rank Spread Opportunities",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Every 2 Hours Odds Check": {
+      "main": [[{ "node": "Run Polymarket & Kalshi Odds Actor", "type": "main", "index": 0 }]]
+    },
+    "Run Polymarket & Kalshi Odds Actor": {
+      "main": [[{ "node": "Rank Spread Opportunities", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

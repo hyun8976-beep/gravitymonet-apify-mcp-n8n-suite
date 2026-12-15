@@ -1,0 +1,47 @@
+{
+  "name": "Google Play 1-Star Bug & Billing Pain-Point Digest (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "name": "Daily Competitor App Review Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~app-store-reviews-pain-points-aso-competitor-intel/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"googlePlayPackageIds\": [\"com.whatsapp\", \"notion.id\"],\n  \"countries\": [\"us\"],\n  \"maxReviewsPerApp\": 50,\n  \"outputMode\": \"reviews\",\n  \"includePainPointReport\": true,\n  \"timeoutSecs\": 12\n}"
+      },
+      "name": "Extract Dual-Store Reviews & Pain Tags",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(i => Number(i.json.rating || 5) <= 2).map(i => ({\n  json: {\n    store: i.json.store,\n    appId: i.json.app_id,\n    rating: i.json.rating,\n    version: i.json.version,\n    painTags: i.json.pain_point_tags,\n    content: i.json.content\n  }\n}));"
+      },
+      "name": "Filter Negative Pain-Point Reviews",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Daily Competitor App Review Scan": {
+      "main": [[{ "node": "Extract Dual-Store Reviews & Pain Tags", "type": "main", "index": 0 }]]
+    },
+    "Extract Dual-Store Reviews & Pain Tags": {
+      "main": [[{ "node": "Filter Negative Pain-Point Reviews", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Shopify Best Sellers, Sold-Out & Installed Apps Radar (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "name": "Daily Shopify Competitor Monitor",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~shopify-woocommerce-product-catalog-feed-extractor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"storeUrls\": [\"https://www.allbirds.com\"],\n  \"sortBy\": \"best-selling\",\n  \"maxProductsPerStore\": 50,\n  \"includeStoreIntelAudit\": true,\n  \"timeoutSecs\": 18\n}"
+      },
+      "name": "Run Shopify Best Sellers & App Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    rank: i.json.bestseller_rank,\n    title: i.json.title,\n    priceMin: i.json.price_min,\n    discountPct: i.json.discount_pct,\n    soldOutRatePct: i.json.sold_out_rate_pct,\n    isNew30d: i.json.is_new_30d,\n    installedApps: i.json.installed_apps,\n    url: i.json.product_url\n  }\n}));"
+      },
+      "name": "Normalize SKU & App Stack Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Daily Shopify Competitor Monitor": {
+      "main": [[{ "node": "Run Shopify Best Sellers & App Audit", "type": "main", "index": 0 }]]
+    },
+    "Run Shopify Best Sellers & App Audit": {
+      "main": [[{ "node": "Normalize SKU & App Stack Signals", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

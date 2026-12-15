@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "gravitymonet-korea-global-market-standby": {
+      "url": "https://dazzling-apse--korea-global-market-intel-mcp-server.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    },
+    "gravitymonet-apify-global-tools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "dazzling_apse/korean-naver-blog-cafe-seo-scraper,dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel,dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel,dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor,dazzling_apse/b2b-seo-ai-readiness-auditor,dazzling_apse/ai-agency-prospect-profiler"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

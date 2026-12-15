@@ -1,0 +1,47 @@
+{
+  "name": "Oliveyoung Global Best Sellers & Price Drop Radar (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 12 }]
+        }
+      },
+      "name": "Twice Daily Oliveyoung Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~korean-kbeauty-oliveyoung-ranking-ingredient-intel/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"oliveyoung_bestsellers\",\n  \"maxItems\": 50,\n  \"timeoutSecs\": 15\n}"
+      },
+      "name": "Scrape Oliveyoung Global Top 50",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(i => Number(i.json.discount_pct || 0) >= 20).map(i => ({\n  json: {\n    rank: i.json.rank,\n    brand: i.json.brands,\n    productName: i.json.product_name,\n    salePriceUsd: i.json.sale_price_usd,\n    discountPct: i.json.discount_pct,\n    reviewCount: i.json.review_count,\n    stockQty: i.json.stock_qty,\n    url: i.json.url\n  }\n}));"
+      },
+      "name": "Filter 20%+ Discount Winners",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Twice Daily Oliveyoung Check": {
+      "main": [[{ "node": "Scrape Oliveyoung Global Top 50", "type": "main", "index": 0 }]]
+    },
+    "Scrape Oliveyoung Global Top 50": {
+      "main": [[{ "node": "Filter 20%+ Discount Winners", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

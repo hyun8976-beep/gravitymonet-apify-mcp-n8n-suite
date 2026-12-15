@@ -1,0 +1,47 @@
+{
+  "name": "US Stock SEC EDGAR XBRL, Form 4 Insider & RSI-14 Daily Screener (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "name": "Daily Pre-Market Screener",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~us-stock-sec-xbrl-insider-valuation-momentum-screener/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"tickers\": [\"AAPL\", \"NVDA\", \"MSFT\", \"AMZN\"],\n  \"priceRange\": \"6mo\",\n  \"timeoutSecs\": 12\n}"
+      },
+      "name": "Run US Stock SEC & Momentum Screener",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    ticker: i.json.ticker,\n    latestCloseUsd: i.json.latest_close_usd,\n    rsi14: i.json.rsi_14,\n    insiderFilings90d: i.json.form4_insider_filings_90d,\n    revenueAnnualUsd: i.json.revenue_annual_usd,\n    qualityMomentumScore: i.json.quality_momentum_score\n  }\n}));"
+      },
+      "name": "Extract Screener Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Daily Pre-Market Screener": {
+      "main": [[{ "node": "Run US Stock SEC & Momentum Screener", "type": "main", "index": 0 }]]
+    },
+    "Run US Stock SEC & Momentum Screener": {
+      "main": [[{ "node": "Extract Screener Digest", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

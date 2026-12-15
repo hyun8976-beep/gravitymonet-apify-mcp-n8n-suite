@@ -1,0 +1,47 @@
+{
+  "name": "B2B SEO, Schema JSON-LD & AI-Search (/llms.txt) Weekly Auditor (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "name": "Weekly SEO Audit Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~b2b-seo-ai-readiness-auditor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\"https://modelcontextprotocol.io\", \"https://apify.com\"],\n  \"maxPages\": 10,\n  \"checkRobotsAndLlmsTxt\": true,\n  \"timeoutSecs\": 15\n}"
+      },
+      "name": "Run Apify SEO & GEO Auditor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    url: i.json.url,\n    overallScore: i.json.overall_score,\n    hasLlmsTxt: i.json.signals?.llms_txt_found,\n    jsonldTypes: i.json.signals?.jsonld_types ?? [],\n    actionItems: i.json.action_items ?? []\n  }\n}));"
+      },
+      "name": "Normalize SEO & GEO Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Weekly SEO Audit Trigger": {
+      "main": [[{ "node": "Run Apify SEO & GEO Auditor", "type": "main", "index": 0 }]]
+    },
+    "Run Apify SEO & GEO Auditor": {
+      "main": [[{ "node": "Normalize SEO & GEO Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

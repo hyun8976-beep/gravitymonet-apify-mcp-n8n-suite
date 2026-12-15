@@ -1,0 +1,43 @@
+{
+  "name": "AI Agency B2B Prospect Contact & Tech Stack CRM Enricher (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual or CRM Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~ai-agency-prospect-profiler/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"urls\": [\"https://apify.com\", \"https://posthog.com\"],\n  \"maxSubpages\": 4,\n  \"timeoutSecs\": 15\n}"
+      },
+      "name": "Run Apify Prospect Profiler",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    domain: i.json.domain ?? i.json.final_url,\n    verifiedEmails: i.json.verified_emails ?? [],\n    bookingLinks: i.json.booking_links ?? [],\n    techStack: i.json.tech_stack ?? {},\n    adPixels: i.json.tech_stack?.ad_pixels ?? [],\n    icpScore: i.json.icp_score\n  }\n}));"
+      },
+      "name": "Format CRM Lead Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual or CRM Trigger": {
+      "main": [[{ "node": "Run Apify Prospect Profiler", "type": "main", "index": 0 }]]
+    },
+    "Run Apify Prospect Profiler": {
+      "main": [[{ "node": "Format CRM Lead Payload", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

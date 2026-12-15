@@ -1,0 +1,18 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["GravityMonet"],
+  "name": "gravitymonet-korea-global-market-mcp",
+  "description": "Native Apify Standby HTTP MCP server + 59 browser-free 512MB Python Actors covering Oliveyoung Global Top 100, Naver Blog SEO & FTC Sponsor detection, KRX Stocks/ETFs, Google Play/App Store bulk reviews, Shopify Best Sellers & installed apps, Polymarket odds, and B2B GEO/SEO audits.",
+  "homepage": "https://apify.com/dazzling_apse/korea-global-market-intel-mcp-server",
+  "license": "MIT",
+  "transport": ["streamable-http", "stdio"],
+  "endpoint": "https://dazzling-apse--korea-global-market-intel-mcp-server.apify.actor/mcp",
+  "actors": [
+    "dazzling_apse/korea-global-market-intel-mcp-server",
+    "dazzling_apse/korean-naver-blog-cafe-seo-scraper",
+    "dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel",
+    "dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel",
+    "dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor",
+    "dazzling_apse/korean-krx-stock-etf-dividend-screener"
+  ]
+}

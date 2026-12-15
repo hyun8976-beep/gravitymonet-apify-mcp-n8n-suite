@@ -1,0 +1,47 @@
+{
+  "name": "Naver Blog Keyword SEO & FTC Sponsor Ad Mix Audit (GravityMonet)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "name": "Daily Naver Blog SEO Audit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dazzling_apse~korean-naver-blog-cafe-seo-scraper/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\"올리브영 선크림 추천\"],\n  \"maxPostsPerSource\": 15,\n  \"includeMarkdown\": false,\n  \"includeSeoBenchmark\": true,\n  \"timeoutSecs\": 12\n}"
+      },
+      "name": "Run Naver Blog SEO & Sponsor Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    keyword: i.json.source_query,\n    title: i.json.title,\n    adType: i.json.ad_type,\n    charCountNoSpace: i.json.char_count_no_space,\n    imageCount: i.json.image_count,\n    hashtags: i.json.hashtags,\n    url: i.json.url\n  }\n}));"
+      },
+      "name": "Format SEO & Ad Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Daily Naver Blog SEO Audit": {
+      "main": [[{ "node": "Run Naver Blog SEO & Sponsor Actor", "type": "main", "index": 0 }]]
+    },
+    "Run Naver Blog SEO & Sponsor Actor": {
+      "main": [[{ "node": "Format SEO & Ad Classification", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

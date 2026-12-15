@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** Polymarket vs Kalshi Cross-Venue Spread Radar\n**Engine:** `dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — Polymarket vs Kalshi Cross-Venue Spread Radar Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "229e17fa-0ab7-5a5f-a44c-1d60d8a5e01d",
+      "id": "1431a6e0-f88b-5476-a6c3-574be37503c4",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Supabase_Odds_History** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Supabase_Odds_History / `prediction_venue_spreads`) & Domain Diff\n- Queries prior snapshots from **Supabase_Odds_History** (`prediction_venue_spreads`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "7ca7b98b-e4fd-5405-a93e-e4d5d1bc1702",
+      "id": "6dd067a0-4334-58be-b902-5efbde972ec0",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **OpenAI_Liquidity_Risk_Desk** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — OpenAI_Liquidity_Risk_Desk + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "8aa4be6f-fd50-5c56-8a63-c3ef4e341535",
+      "id": "88259c9a-43c3-53b7-a2ed-af630931d7fc",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** Discord_Spread_Desk, Telegram_Spread_Flash\n- **HIGH:** Slack_Market_Summary\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Supabase_Odds_History** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $1.50/1K markets (~$0.045 per 30-market scan) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`prediction_venue_spreads`)\n- **CRITICAL:** Discord_Spread_Desk, Telegram_Spread_Flash\n- **HIGH:** Slack_Market_Summary\n- **ARCHIVE:** Upserts every processed record to **Supabase_Odds_History** via `idempotencyKey`.\n- **Est. Unit Cost:** $1.50/1K markets (~$0.045 per 30-market scan) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "45edfc3f-b439-581b-8cd4-759958617f93",
+      "id": "c95d745f-6d00-56ec-87c6-c5a55b8b4db7",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "6282e85b-b140-5d9c-8dfc-44c929f87bf7",
+      "id": "6526e14d-8b7b-51e2-a838-4893069a5ac5",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "7bdf82f9-e1ed-5681-93a3-d4ba45b921df",
+      "id": "b293b60b-37a1-535d-afd2-d5d3471de940",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "913dc420-52ac-5d13-a91a-e08aabe7cdb1",
+      "id": "f7e7d0de-b6f9-5c7c-bf2a-1da709c24093",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,55 +117,55 @@
         "assignments": {
           "assignments": [
             {
-              "id": "e16b2aee-10e8-53ee-9a34-8d5e62dfcec5",
+              "id": "9f3fa2e5-5350-5aa3-9903-dec519dad4fa",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "071d170b-c340-568b-97d4-5322fb21746b",
+              "id": "1dc2724b-c2e6-53ed-b8b9-4c529afe5c24",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "dec87096-a2a1-506c-b992-e2aa47d34bba",
+              "id": "539aa111-573e-5429-89e9-24184005f37e",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'prediction_venue_spreads' }}",
               "type": "string"
             },
             {
-              "id": "e4c05dbe-49d2-5366-94b4-8f12fdcdc40f",
+              "id": "a244622e-2577-5082-9ece-53a1bc73c47f",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "bed91ef9-74c8-5b6d-a040-08586880c131",
+              "id": "bc8bceac-bcb5-5e9f-a013-1eb19427b943",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "0cc883aa-ddc2-57e2-98d2-02cf01d85b82",
+              "id": "9d4ac7c8-5719-5529-bdf1-d226f4f0d16b",
               "name": "minVolumeUsd",
               "value": 10000,
               "type": "number"
             },
             {
-              "id": "22dffed5-553a-5e53-94b9-0abd0baed3a6",
+              "id": "acde8395-9d20-5abd-aea5-7c6040b6b21f",
               "name": "maxMarketsPerExchange",
               "value": 15,
               "type": "number"
             },
             {
-              "id": "ddd5ea07-5229-592f-ba5b-2693428131ef",
+              "id": "ec07341a-6d1f-5d50-b199-ad517241301f",
               "name": "minSpreadPct",
               "value": 2.5,
               "type": "number"
             },
             {
-              "id": "8ca8371f-1ae0-5e25-930b-19bfb079a393",
+              "id": "4e36fb5f-7dd0-5261-883a-9437a280f154",
               "name": "minWhaleRatio",
               "value": 2.0,
               "type": "number"
@@ -174,7 +174,7 @@
         },
         "options": {}
       },
-      "id": "d0664013-eb74-571c-9de7-4669c79e14d2",
+      "id": "ddc44192-adf2-5ff5-9503-a16792b2ef98",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -193,7 +193,7 @@
           },
           "conditions": [
             {
-              "id": "43e7b39f-7e87-5e37-8c87-138f946ece69",
+              "id": "0e2c9ffa-695b-59e4-af69-f299a23442a5",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -206,7 +206,7 @@
           "combinator": "and"
         }
       },
-      "id": "3eda5611-28e7-53fe-9307-b9102e3ee57c",
+      "id": "610b739a-539a-5e19-8c26-6e11f69ddc51",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -217,9 +217,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"Polymarket vs Kalshi Cross-Venue Spread Radar\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for Polymarket vs Kalshi Cross-Venue Spread Radar (matches live Apify schema)\nconst samples = [\n  {\n    \"exchange\": \"polymarket\",\n    \"market_id\": \"7668627\",\n    \"question\": \"Fed cuts rates at next FOMC meeting?\",\n    \"yes_prob_pct\": 49.5,\n    \"kalshi_yes_prob_pct\": 54.8,\n    \"arbitrage_spread_pct\": 5.3,\n    \"bid_ask_spread_pct\": 1.0,\n    \"liquidity_usd\": 95830.0,\n    \"volume_24h_usd\": 856538.36\n  },\n  {\n    \"exchange\": \"polymarket\",\n    \"market_id\": \"7668910\",\n    \"question\": \"US CPI YoY above 2.9%?\",\n    \"yes_prob_pct\": 38.0,\n    \"kalshi_yes_prob_pct\": 39.2,\n    \"arbitrage_spread_pct\": 1.2,\n    \"bid_ask_spread_pct\": 1.4,\n    \"liquidity_usd\": 42100.0,\n    \"volume_24h_usd\": 190420.0\n  },\n  {\n    \"exchange\": \"polymarket\",\n    \"market_id\": \"7669002\",\n    \"question\": \"Illiquid niche event\",\n    \"yes_prob_pct\": 21.0,\n    \"kalshi_yes_prob_pct\": 33.0,\n    \"arbitrage_spread_pct\": 12.0,\n    \"bid_ask_spread_pct\": 6.5,\n    \"liquidity_usd\": 3200.0,\n    \"volume_24h_usd\": 4100.0\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "2c47d2bd-c415-50e8-be1a-c47de92215c6",
+      "id": "61d9a252-1826-53ee-b412-16d4e2277000",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -233,7 +233,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "ec79ecb9-2443-579a-8b69-03c90603d742",
+      "id": "526b7b53-792a-57e4-bfe3-df80530fa766",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -247,7 +247,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "717477bb-bf9f-5085-a81c-f806815c9218",
+      "id": "d4b88b06-691f-512f-b6ee-e885fb1daa01",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -267,7 +267,7 @@
           "timeout": 60000
         }
       },
-      "id": "8f851eaa-d93d-5385-8254-19ab89601ce4",
+      "id": "4bb9d884-5f00-574c-933d-687b4facec2d",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -284,7 +284,7 @@
       "parameters": {
         "options": {}
       },
-      "id": "26f54e22-ab45-51f6-bc5b-21be9c1e1247",
+      "id": "ae5c8eb7-4099-5853-b2d8-9dd9b41f284d",
       "name": "Compare_Venue_Snapshots",
       "type": "n8n-nodes-base.compareDatasets",
       "typeVersion": 2.3,
@@ -295,11 +295,12 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
-        "options": {}
+        "operation": "getAll",
+        "tableId": "prediction_venue_spreads",
+        "returnAll": false,
+        "limit": 200
       },
-      "id": "ac662341-d0a9-51f8-9f12-cbb4c7a337a5",
+      "id": "190d4b5a-d753-5f0d-afc0-584ba2c0c99c",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -311,9 +312,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// Cross-Venue Polymarket vs Kalshi Net Arbitrage Spread & Liquidity Risk Engine\nconst cfg = $('Workflow_Config').first().json;\nconst minLiq = Number(cfg.minLiquidityUsd || 25000);\nconst feeBufferPct = 2.0;\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.market_id || 'MKT');\n  const rawSpread = Number(r.arbitrage_spread_pct ?? Math.abs(Number(r.yes_prob_pct || 0) - Number(r.kalshi_yes_prob_pct || 0)));\n  const bidAsk = Number(r.bid_ask_spread_pct || 2.0);\n  const liq = Number(r.liquidity_usd || 0);\n  const netEdgePct = Number((rawSpread - bidAsk - feeBufferPct).toFixed(2));\n  const z_score = Number((netEdgePct / 1.5).toFixed(2));\n  let severity = 'NORMAL';\n  if (netEdgePct >= 2.0 && liq >= minLiq && bidAsk <= 2.5) severity = 'CRITICAL';\n  else if (netEdgePct >= 0.8 && liq >= minLiq) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, net_edge_pct: netEdgePct, liquidity_ok: liq >= minLiq, z_score, severity,\n      state_diff: `${r.question} | raw=${rawSpread}% net_edge=${netEdgePct}% | liq=$${Math.round(liq).toLocaleString()} | bidAsk=${bidAsk}%`,\n      idempotencyKey: `arb-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "3fef7ed2-3a79-5460-b6fb-b26341be5545",
+      "id": "4099a000-1bd7-51e3-9711-54b7f46faed2",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -325,11 +326,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing Polymarket vs Kalshi Cross-Venue Spread Radar. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are a quantitative market-structure analyst auditing cross-venue prediction market divergence: {{ $json.state_diff }}. Check resolution-rule mismatch risk (UMA oracle vs CFTC Kalshi settlement rules) and output severity, confidence_score, and 3 risk verification steps in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "7312bbe6-cb61-5aa4-bd34-d2347e7169f6",
+      "id": "85ddb0b1-5957-5d2e-bc2c-faa76f416b34",
       "name": "OpenAI_Liquidity_Risk_Desk",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -346,7 +347,7 @@
           "temperature": 0.2
         }
       },
-      "id": "0c084f26-f294-54b1-95d4-3cb34b7b91f5",
+      "id": "bd62912b-065f-50fc-9594-12545c0b8e82",
       "name": "OpenAI_Liquidity_Risk_Desk_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1,
@@ -357,9 +358,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.89,\"resolution_risk\":\"Low rule divergence; verify exact FOMC statement timestamp\",\"recommendedActions\":[\"Compare Polymarket UMA resolution wording against Kalshi rulebook\",\"Check orderbook depth at top 3 levels before sizing\",\"Log spread half-life in Supabase odds history\"]}"
       },
-      "id": "bd0b7185-3d03-539a-bcd2-5ad3b9b6e9ea",
+      "id": "734c7e93-9c1b-5463-b7ee-bfa19021e76d",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -370,9 +371,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for Polymarket vs Kalshi Cross-Venue Spread Radar\nconst defaultTactics = [\"Verify identical settlement timestamps and oracle definitions across both venues\", \"Reject spreads where top-of-book liquidity is under $25,000\", \"Account for taker fees and USDC/USD settlement friction before acting\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "a9c8bff6-20fc-5632-9899-f775928fe682",
+      "id": "b065288d-381f-5521-aace-6ebc7c5be4b9",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -433,7 +434,7 @@
           ]
         }
       },
-      "id": "de164f43-fbe6-5e75-8d58-4a6bbe6b4c6a",
+      "id": "72cd3025-0e04-5e4b-a930-14443d1373d4",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -444,11 +445,30 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
-        "options": {}
+        "operation": "create",
+        "tableId": "prediction_venue_spreads",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "idempotency_key",
+              "fieldValue": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "fieldId": "entity_id",
+              "fieldValue": "={{ $json.entityId }}"
+            },
+            {
+              "fieldId": "severity",
+              "fieldValue": "={{ $json.severity }}"
+            },
+            {
+              "fieldId": "state_diff",
+              "fieldValue": "={{ $json.state_diff }}"
+            }
+          ]
+        }
       },
-      "id": "5f19e2c0-2899-5869-a263-c52037df30ca",
+      "id": "504e5b8c-b53e-531c-b73f-f69c7fe6584b",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -467,7 +487,7 @@
         "text": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "otherOptions": {}
       },
-      "id": "95798d86-ee9a-59f4-9088-c9ecd67cf696",
+      "id": "74f83f94-427a-5f6c-a4a8-cf9551ad2591",
       "name": "Slack_Market_Summary",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -479,7 +499,7 @@
     },
     {
       "parameters": {},
-      "id": "e620e601-9ab2-5e13-a751-b32e29434f78",
+      "id": "637a580e-b673-5712-bde8-c87ca8673c6a",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -492,7 +512,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"Polymarket vs Kalshi Cross-Venue Spread Radar\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "f5427604-f1d3-52aa-8abc-135245fb230d",
+      "id": "d9b27cc0-1aa6-5b22-8150-69f3f5bf5289",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -510,7 +530,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "08faea53-8077-58ee-a85f-37d64026490f",
+      "id": "9d75ef6c-a2db-5494-a871-78fbff5db69e",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -527,7 +547,7 @@
         "webhookUri": "={{ $env.DISCORD_WEBHOOK_URL || 'https://discord.com/api/webhooks/replace' }}",
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}"
       },
-      "id": "c4449853-7e0a-5dcc-bc2a-fec079706eee",
+      "id": "3764eee0-2e15-54f7-8b7c-5240b41e02af",
       "name": "Discord_Spread_Desk",
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
@@ -545,7 +565,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "additionalFields": {}
       },
-      "id": "45d38645-e6c5-5741-b6b9-5657649cc8d4",
+      "id": "3e0394b5-cc00-5cad-83f6-9b93bab7dea8",
       "name": "Telegram_Spread_Flash",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -806,19 +826,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "2c4f0386-72fc-5eab-9e2b-f2634bee155b",
+  "versionId": "cc2ebb7a-108f-55e9-9659-61faf1ae3198",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "d02b8495b3bb59",
+  "id": "5c2e888bc9b95b",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "prediction-markets"

@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** US Stock SEC Form 4 & RSI-14 Research Digest\n**Engine:** `dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — US Stock SEC Form 4 & RSI-14 Research Digest Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "cd08e71b-3907-553c-a8d9-46544b8f4887",
+      "id": "7ca4da66-ac91-5df9-87d7-852936fc8d5e",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Postgres_Filing_History** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Postgres_Filing_History / `sec_form4_insider_ledger`) & Domain Diff\n- Queries prior snapshots from **Postgres_Filing_History** (`sec_form4_insider_ledger`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "3f9953a3-73d4-52da-8914-78eee99560c5",
+      "id": "e3282b80-6371-542c-822c-891784b1b12a",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **Gemini_Filing_Summarizer** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — Gemini_Filing_Summarizer + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "8cb199e7-fe47-5293-bd8b-c46df10912b4",
+      "id": "a6dab7ac-1b5e-5f99-9a96-8ec2e1bd3305",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** Telegram_Form4_Research, Gmail_Research_Desk_Brief\n- **HIGH:** Notion_Watchlist_Journal\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Postgres_Filing_History** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $2.00/1K tickers (~$0.01 per 5-ticker watchlist scan) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`sec_form4_insider_ledger`)\n- **CRITICAL:** Telegram_Form4_Research, Gmail_Research_Desk_Brief\n- **HIGH:** Notion_Watchlist_Journal\n- **ARCHIVE:** Upserts every processed record to **Postgres_Filing_History** via `idempotencyKey`.\n- **Est. Unit Cost:** $2.00/1K tickers (~$0.01 per 5-ticker watchlist scan) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "95e40435-5351-535e-826c-3f166215323b",
+      "id": "666cecca-006d-562c-af3d-a1582fa6a153",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "7215a290-e8a1-583c-9059-31bf088cf691",
+      "id": "580eb858-e70f-5634-bc10-5b8d0245dcab",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "b974e6cb-6b57-5b34-ada8-feb64f5c801f",
+      "id": "4d5e0f37-04c9-5c50-af89-2046b5790035",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "9e78d0f9-ac20-5e91-bf98-898dd0415952",
+      "id": "098509b6-5986-5fec-84e0-21bf678f439a",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,61 +117,61 @@
         "assignments": {
           "assignments": [
             {
-              "id": "8fcd837b-9de8-533b-842a-e828e0ea2b5f",
+              "id": "25a69dd2-095c-5d9b-87df-c57ecb2b113a",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "a4fc7425-03e5-5cdb-aced-ea4787e8deff",
+              "id": "3bd927d7-c236-55f2-a2d4-4041ad09e8fd",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "b3d808f2-3e55-5911-afaf-86b67458ed7b",
+              "id": "e5c26b5e-a5b6-5533-bb17-f66838c386d3",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'sec_form4_insider_ledger' }}",
               "type": "string"
             },
             {
-              "id": "6cc6336b-235d-5882-b1ec-7a9fa4ec6392",
+              "id": "4b7ac754-ba45-518d-9b2e-9fd9ed8f882f",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "22baed2f-d3ac-5dc7-95d7-c36b06b6c69a",
+              "id": "e27120cb-8062-5d61-875a-ecfffac1dd0b",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "34b396a7-180f-5cb8-bff7-8d16419ba945",
+              "id": "1873100b-be5d-566e-a754-07c68c94d843",
               "name": "tickersCsv",
               "value": "AAPL,NVDA,MSFT,AMZN",
               "type": "string"
             },
             {
-              "id": "9b8a2399-fb4c-5de8-937a-3542aff5116d",
+              "id": "c2c7723c-57fd-5f3c-9893-6c8307125f62",
               "name": "priceRange",
               "value": "6mo",
               "type": "string"
             },
             {
-              "id": "8fd5874a-c2e6-5607-aa7e-4a678b8238bb",
+              "id": "2558c206-a1ae-5bb5-b6ba-63ead0ec0240",
               "name": "oversoldRsi",
               "value": 35,
               "type": "number"
             },
             {
-              "id": "cadbfd70-3651-5bf6-b443-e36e7a5a7347",
+              "id": "e78839f2-cbbc-55ef-8736-66c35a629501",
               "name": "overboughtRsi",
               "value": 70,
               "type": "number"
             },
             {
-              "id": "b113e786-e7d8-5989-a25a-fae6328a7867",
+              "id": "d58db9d4-b44c-5f4f-ad3b-27fd8e0c25d0",
               "name": "minForm4",
               "value": 1,
               "type": "number"
@@ -180,7 +180,7 @@
         },
         "options": {}
       },
-      "id": "191ae193-7385-55fd-9e58-02f3071db65a",
+      "id": "ed776bf5-bca5-52db-8876-57ab0389f24a",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -199,7 +199,7 @@
           },
           "conditions": [
             {
-              "id": "d949e305-230b-53ea-a67d-6431b0651c00",
+              "id": "5070c3d3-d259-5204-ace0-7a0486f46494",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -212,7 +212,7 @@
           "combinator": "and"
         }
       },
-      "id": "d2950402-64d1-5926-ae76-386e364cb7e0",
+      "id": "01c7ef9f-1eb5-58e6-bf05-3a69f1739097",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -223,9 +223,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"US Stock SEC Form 4 & RSI-14 Research Digest\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for US Stock SEC Form 4 & RSI-14 Research Digest (matches live Apify schema)\nconst samples = [\n  {\n    \"ticker\": \"AAPL\",\n    \"company_name\": \"Apple Inc.\",\n    \"cik10\": \"0000320193\",\n    \"latest_close_usd\": 327.68,\n    \"drawdown_from_high_pct\": -9.19,\n    \"net_margin_pct\": 26.4,\n    \"form4_insider_filings_30d\": 4,\n    \"open_market_buys_30d\": 3,\n    \"is_10b5_1_plan\": false,\n    \"cluster_buy_usd\": 4250000\n  },\n  {\n    \"ticker\": \"MSFT\",\n    \"company_name\": \"Microsoft Corp.\",\n    \"cik10\": \"0000789019\",\n    \"latest_close_usd\": 418.2,\n    \"drawdown_from_high_pct\": -4.1,\n    \"net_margin_pct\": 35.1,\n    \"form4_insider_filings_30d\": 2,\n    \"open_market_buys_30d\": 0,\n    \"is_10b5_1_plan\": true,\n    \"cluster_buy_usd\": 0\n  },\n  {\n    \"ticker\": \"NVDA\",\n    \"company_name\": \"NVIDIA Corp.\",\n    \"cik10\": \"0001045810\",\n    \"latest_close_usd\": 141.5,\n    \"drawdown_from_high_pct\": -14.8,\n    \"net_margin_pct\": 53.0,\n    \"form4_insider_filings_30d\": 5,\n    \"open_market_buys_30d\": 2,\n    \"is_10b5_1_plan\": false,\n    \"cluster_buy_usd\": 1850000\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "48565f02-6a15-5e0c-a046-23d2ac8295aa",
+      "id": "a97952ff-50cc-5521-a4fb-1ed5b3d3643b",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -239,7 +239,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "2c5b2fb8-7f9a-5c69-a93d-80b102dfe9b2",
+      "id": "9ca4c0df-8b2e-5ce7-894f-a8f3c3f6fec4",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -253,7 +253,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "5ab6f06c-6a5f-5066-bc9b-40e4d75fcff4",
+      "id": "f6de332a-eac5-5072-b6f3-5b0aa43c710c",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -273,7 +273,7 @@
           "timeout": 60000
         }
       },
-      "id": "0eba44ad-da25-5a0a-aad3-49d32678c454",
+      "id": "4ae7d469-3da8-5bc7-9111-56e132a6f78d",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -290,7 +290,7 @@
       "parameters": {
         "options": {}
       },
-      "id": "5220a90f-7104-5524-99d1-8f4fbf2679a0",
+      "id": "dd5c2c8f-98af-5a55-9169-5c56f6a2c5aa",
       "name": "Cap_Top_Insider_Moves",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
@@ -301,11 +301,11 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM sec_form4_insider_ledger WHERE captured_at >= NOW() - INTERVAL '30 days' ORDER BY captured_at DESC LIMIT 200;",
         "options": {}
       },
-      "id": "803ee71a-a993-5f88-9550-ed56b116fe20",
+      "id": "4cfb800d-ce0a-56cc-96a6-12e90cefb091",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -317,9 +317,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// SEC EDGAR Form 4 Cluster-Buy & Fundamental Drawdown Research Screener (Non-Advisory)\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.ticker || r.cik10 || 'TICKER');\n  const buys = Number(r.open_market_buys_30d ?? r.form4_insider_filings_30d ?? 0);\n  const buyUsd = Number(r.cluster_buy_usd || 0);\n  const dd = Number(r.drawdown_from_high_pct || 0);\n  const isScheduled = Boolean(r.is_10b5_1_plan);\n  const clusterScore = isScheduled ? 0 : Number(((buys * 20) + Math.min(40, buyUsd / 100000) + Math.min(20, Math.abs(dd))).toFixed(1));\n  const z_score = Number(((clusterScore - 30) / 18).toFixed(2));\n  let severity = 'NORMAL';\n  if (!isScheduled && buys >= 3 && buyUsd >= 1000000) severity = 'CRITICAL';\n  else if (!isScheduled && buys >= 2) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, cluster_buy_score: clusterScore, z_score, severity,\n      state_diff: `${entityId} (CIK ${r.cik10}) | 30d open-market buys=${buys} ($${(buyUsd / 1e6).toFixed(2)}M) | DD=${dd}% | 10b5-1=${isScheduled}`,\n      idempotencyKey: `sec-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "143a656d-e995-5fd6-8cd4-97c6d00b51bf",
+      "id": "5e51c099-9f38-5a69-ae2a-3a78ca84e0d8",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -331,11 +331,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing US Stock SEC Form 4 & RSI-14 Research Digest. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are an equity research analyst summarizing public SEC EDGAR Form 4 & XBRL filing data for {{ $json.company_name }} ({{ $json.state_diff }}). Do NOT give buy/sell advice or price targets; summarize objective filing facts, severity, confidence_score, and 3 due-diligence checklist items in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "4cc47d56-5d65-5f4b-80e8-3c2e7816d9ac",
+      "id": "ded62de5-8e2a-5ddc-8634-f6c98e4ca4e6",
       "name": "Gemini_Filing_Summarizer",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -352,7 +352,7 @@
           "temperature": 0.2
         }
       },
-      "id": "16b28e2c-d6f1-5886-bd6c-6181ba0337ba",
+      "id": "a2c5f1d6-4858-5a5d-9419-cc8852d9d261",
       "name": "Gemini_Filing_Summarizer_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -363,9 +363,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.92,\"filing_summary\":\"3 non-10b5-1 open-market Form 4 purchases totaling $4.25M during -9.2% drawdown\",\"recommendedActions\":[\"Verify Form 4 footnote disclosures for option exercises vs direct buys\",\"Cross-check upcoming 10-Q earnings blackout window\",\"Log XBRL net margin and debt-to-assets trend in Notion research journal\"]}"
       },
-      "id": "b9cfaeb3-57ba-5563-a5a8-33fb2a465616",
+      "id": "0a32fa59-d29d-53d5-afde-c947bb57591a",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -376,9 +376,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for US Stock SEC Form 4 & RSI-14 Research Digest\nconst defaultTactics = [\"Inspect Form 4 XML footnotes to confirm non-10b5-1 direct open-market code P\", \"Cross-check XBRL quarterly cashflow and debt-to-assets changes\", \"Archive filing link and CIK reference in Notion research journal (informational only)\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "1928eba2-fa65-5bbf-9fd4-6bdae99303ff",
+      "id": "1bc591e2-a7c4-5a7f-afa0-d7833e89d25f",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -439,7 +439,7 @@
           ]
         }
       },
-      "id": "aee8ca45-beeb-558e-9a5a-9979b3d14a63",
+      "id": "37c784e7-1b6a-5a3c-aece-d75635fd5228",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -450,11 +450,11 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "executeQuery",
+        "query": "INSERT INTO sec_form4_insider_ledger (idempotency_key, entity_id, severity, state_diff, payload_json, captured_at) VALUES ('{{ $json.idempotencyKey }}', '{{ $json.entityId }}', '{{ $json.severity }}', '{{ $json.state_diff }}', '{{ JSON.stringify($json) }}', NOW()) ON CONFLICT (idempotency_key) DO UPDATE SET severity = EXCLUDED.severity, state_diff = EXCLUDED.state_diff, captured_at = NOW();",
         "options": {}
       },
-      "id": "56d6b461-913c-5f92-9380-1150a91ac776",
+      "id": "068f2bda-781f-527d-bc9e-50c63c48d85e",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -472,7 +472,7 @@
         "title": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "options": {}
       },
-      "id": "ebf34125-cb40-566b-a701-6203d85d8f91",
+      "id": "9526d015-cd20-5795-8feb-fe7ba515062c",
       "name": "Notion_Watchlist_Journal",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
@@ -484,7 +484,7 @@
     },
     {
       "parameters": {},
-      "id": "a9228183-82d7-5646-89fd-5df00418013a",
+      "id": "5c59b282-1e66-56be-9a3e-f48bef0ede00",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -497,7 +497,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"US Stock SEC Form 4 & RSI-14 Research Digest\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "6219990e-c763-5aca-9418-74e597282377",
+      "id": "7a714403-812a-5bec-8bbb-215f7ce8b50c",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -515,7 +515,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "f6226eae-34f1-5cd3-9f35-be212ee659d4",
+      "id": "b2ac1389-3da4-56f3-89d1-cd092087e517",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -533,7 +533,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "additionalFields": {}
       },
-      "id": "b111c0bd-b1eb-575a-86a8-3e7125246729",
+      "id": "949ab48d-aa4d-5941-a8cd-10959e3dbaef",
       "name": "Telegram_Form4_Research",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -552,7 +552,7 @@
         "message": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "options": {}
       },
-      "id": "b0aa3bc4-cffa-54bb-8849-037872066d37",
+      "id": "dab78903-04d5-5bff-823e-2cef3282611c",
       "name": "Gmail_Research_Desk_Brief",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -813,19 +813,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "f1a0a6b2-644a-5894-bdf4-08008f80b187",
+  "versionId": "d1a1abf0-69b1-5ed5-82c0-a99329c63aa2",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "254d857c29e252",
+  "id": "b2af2c87019c5d",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "market-research"

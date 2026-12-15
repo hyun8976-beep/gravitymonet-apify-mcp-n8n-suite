@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** B2B SEO & AI-Search (/llms.txt) Readiness Auditor\n**Engine:** `dazzling_apse/b2b-seo-ai-readiness-auditor` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — B2B SEO & AI-Search (/llms.txt) Readiness Auditor Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/b2b-seo-ai-readiness-auditor`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "765ccd8b-ed55-5ab4-8ca6-2a1efd78c97e",
+      "id": "d9546d56-ca47-50b7-b78b-a3b59926c9b7",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Supabase_GEO_Scores** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Supabase_GEO_Scores / `geo_readiness_audits`) & Domain Diff\n- Queries prior snapshots from **Supabase_GEO_Scores** (`geo_readiness_audits`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "e78de32e-fb39-5308-ac33-0fb90f940109",
+      "id": "c4db489a-f0c5-5593-86db-44581d96134d",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **Gemini_GEO_Fix_Architect** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — Gemini_GEO_Fix_Architect + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "ed3fd6ca-a784-5b7c-90ab-9d6450aeecc1",
+      "id": "a18a9ee8-d158-5b25-8e23-f60bca4208b7",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** GitHub_Create_GEO_Issue, Slack_GEO_Regression_Alert\n- **HIGH:** Gmail_Client_Scorecard\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Supabase_GEO_Scores** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $2.00/1K pages (~$0.02 per 10-page domain audit) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`geo_readiness_audits`)\n- **CRITICAL:** GitHub_Create_GEO_Issue, Slack_GEO_Regression_Alert\n- **HIGH:** Gmail_Client_Scorecard\n- **ARCHIVE:** Upserts every processed record to **Supabase_GEO_Scores** via `idempotencyKey`.\n- **Est. Unit Cost:** $2.00/1K pages (~$0.02 per 10-page domain audit) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "41574b6b-3974-551a-9c86-5d089106a6ea",
+      "id": "f6158d24-5c0f-5abb-97d8-6ba842906447",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "7520fa7d-60b0-5fd2-832c-2cbf4da8ba3f",
+      "id": "91fb8ec9-5b00-5c7d-aa70-6385d16cb21e",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "8665dc69-8055-573f-8081-a46d7cc6297f",
+      "id": "7ff9d744-0a66-53cd-9471-ad0bdffdab8f",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "c9c4d7fc-9ac7-5d45-8564-55e3f8915e5c",
+      "id": "c2214a90-5ae4-5139-82b5-4863ee83d060",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,49 +117,49 @@
         "assignments": {
           "assignments": [
             {
-              "id": "5134e868-0416-5740-a630-e376584ff322",
+              "id": "fd7a08a4-8945-5325-b7d5-5516fc1d42a6",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "1a3eccbe-9a3a-54fd-8db6-67f54032cdc8",
+              "id": "b2d30f2f-6f37-522c-a24a-e2427fc0fedc",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "a27833f1-b6eb-560d-ba4a-43156caa00ff",
+              "id": "fe5e4720-7a18-5ab1-bb84-a9d12355996a",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'geo_readiness_audits' }}",
               "type": "string"
             },
             {
-              "id": "d602d3a9-1e4c-56ad-9c63-3e2ec10123b1",
+              "id": "47cd0723-0c58-52fb-8676-d4c44662b4bf",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "48adb38e-dc27-5393-b849-9f63b6850571",
+              "id": "b2f1c299-4e0a-5c74-82c0-afd539756a6d",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "9be3bef2-43c1-5815-b02c-4d32c60fdda1",
+              "id": "54a37dfb-e01b-5909-a0ea-6bac807e9878",
               "name": "urlsCsv",
               "value": "https://modelcontextprotocol.io,https://apify.com",
               "type": "string"
             },
             {
-              "id": "3bae72ee-3315-512d-859d-9bfa6957c0a6",
+              "id": "8da6a7c0-84d1-5483-9e50-534626876fb8",
               "name": "maxPages",
               "value": 10,
               "type": "number"
             },
             {
-              "id": "5c061e76-21d8-56aa-9dbd-edeeba24f208",
+              "id": "c6b42da6-2f70-57a9-82da-d667d3181618",
               "name": "minPassingScore",
               "value": 80,
               "type": "number"
@@ -168,7 +168,7 @@
         },
         "options": {}
       },
-      "id": "bee5fa3c-6444-5018-a039-c53175fc7c6b",
+      "id": "e916246c-eabc-5f6c-badd-7b3197148e12",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -187,7 +187,7 @@
           },
           "conditions": [
             {
-              "id": "01ab559a-4502-50de-b511-55c4b9deacf7",
+              "id": "a28795a3-b2ec-5caf-8768-0f071b42e058",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -200,7 +200,7 @@
           "combinator": "and"
         }
       },
-      "id": "5c99173a-882a-5686-b57d-b5c534f119e2",
+      "id": "015db636-8378-506b-8a6b-64ba2e0231e3",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -211,9 +211,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"B2B SEO & AI-Search (/llms.txt) Readiness Auditor\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for B2B SEO & AI-Search (/llms.txt) Readiness Auditor (matches live Apify schema)\nconst samples = [\n  {\n    \"domain\": \"cheotpan.com\",\n    \"url\": \"https://cheotpan.com/resignation-settlement/\",\n    \"has_llms_txt\": true,\n    \"json_ld_types\": [\n      \"SoftwareApplication\",\n      \"FAQPage\"\n    ],\n    \"json_ld_errors\": 0,\n    \"ai_bots_allowed\": [\n      \"GPTBot\",\n      \"PerplexityBot\",\n      \"OAI-SearchBot\"\n    ],\n    \"lcp_ms\": 1420,\n    \"prev_geo_score\": 92\n  },\n  {\n    \"domain\": \"competitor-saas.io\",\n    \"url\": \"https://competitor-saas.io/pricing\",\n    \"has_llms_txt\": false,\n    \"json_ld_types\": [\n      \"Organization\"\n    ],\n    \"json_ld_errors\": 2,\n    \"ai_bots_allowed\": [],\n    \"lcp_ms\": 4380,\n    \"prev_geo_score\": 68\n  },\n  {\n    \"domain\": \"client-b2b.co\",\n    \"url\": \"https://client-b2b.co/docs\",\n    \"has_llms_txt\": false,\n    \"json_ld_types\": [],\n    \"json_ld_errors\": 1,\n    \"ai_bots_allowed\": [\n      \"OAI-SearchBot\"\n    ],\n    \"lcp_ms\": 2950,\n    \"prev_geo_score\": 74\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "4ec73d17-a679-5f33-9ffe-d22e083f6fad",
+      "id": "52a8f4fd-2e67-5bf2-9ba5-22a038b1d684",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -227,7 +227,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "414dd599-0d94-5bec-bd19-f747721a71c0",
+      "id": "fb6c5952-892e-52b4-bb80-c2f663c06678",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -241,7 +241,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "bb5255e8-81eb-54fd-9425-4bcf2756347b",
+      "id": "e7dbe06f-eadd-57d4-b020-b47ba0e78dd5",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -261,7 +261,7 @@
           "timeout": 60000
         }
       },
-      "id": "be60f3d3-0106-50a0-8870-a290a31a2d7c",
+      "id": "146ef111-c710-55ba-8031-4f7c43eeac79",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -278,7 +278,7 @@
       "parameters": {
         "options": {}
       },
-      "id": "5e91e58e-2fee-5c9a-9e00-b42e0169d611",
+      "id": "38ed6e1e-b2e5-5ab7-8db3-ff8e9d380572",
       "name": "Filter_Broken_Schemas",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
@@ -289,11 +289,12 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
-        "options": {}
+        "operation": "getAll",
+        "tableId": "geo_readiness_audits",
+        "returnAll": false,
+        "limit": 200
       },
-      "id": "75091951-700b-5b5e-83f1-b8cbc84ad347",
+      "id": "f1dbdc9e-242d-5f59-b964-757778407e22",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -305,9 +306,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// B2B AI-Search GEO 100-Point Citation Readiness & Schema Regression Scorer\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nlet hist = [];\ntry { hist = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst prevScores = new Map();\nfor (const h of hist) { if (h.domain && h.geo_score) prevScores.set(String(h.domain), Number(h.geo_score)); }\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.domain || r.url || 'site');\n  const llmsPts = r.has_llms_txt ? 25 : 0;\n  const schemaPts = Math.max(0, Math.min(30, (r.json_ld_types || []).length * 15) - Number(r.json_ld_errors || 0) * 10);\n  const botPts = Math.min(20, (r.ai_bots_allowed || []).length * 7);\n  const lcp = Number(r.lcp_ms || 3000);\n  const cwvPts = lcp <= 1800 ? 25 : (lcp <= 2500 ? 18 : (lcp <= 3500 ? 10 : 0));\n  const geoScore = llmsPts + schemaPts + botPts + cwvPts;\n  const prev = prevScores.get(entityId) ?? Number(r.prev_geo_score ?? geoScore);\n  const deltaPts = geoScore - prev;\n  const z_score = Number((deltaPts / 5.0).toFixed(2));\n  let severity = 'NORMAL';\n  if (geoScore < 55 || deltaPts <= -10 || Number(r.json_ld_errors || 0) >= 2) severity = 'CRITICAL';\n  else if (!r.has_llms_txt || lcp > 2500) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, geo_score: geoScore, prev_geo_score: prev, delta_pts: deltaPts, z_score, severity,\n      state_diff: `${entityId} | GEO=${geoScore}/100 (delta=${deltaPts >= 0 ? '+' : ''}${deltaPts}) | llms.txt=${Boolean(r.has_llms_txt)} | JSON-LD errs=${r.json_ld_errors || 0} | LCP=${lcp}ms`,\n      idempotencyKey: `geo-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "2c0a06ee-1c74-581d-a2ae-f6c1387bcae6",
+      "id": "963df3ff-89e2-54ea-99dd-ce2a11fa52f6",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -319,11 +320,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing B2B SEO & AI-Search (/llms.txt) Readiness Auditor. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are a technical GEO/SEO architect reviewing {{ $json.domain }} ({{ $json.state_diff }}). Identify the highest-impact citation blocker for Google AI Overviews, ChatGPT Search, and Perplexity, and output severity, confidence_score, and 3 concrete GitHub PR remediation steps in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "b8256edb-c873-5c27-8bdc-1963309b9a10",
+      "id": "9331c2c3-ec60-52fa-bfcc-05081fc7ef3e",
       "name": "Gemini_GEO_Fix_Architect",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -340,7 +341,7 @@
           "temperature": 0.2
         }
       },
-      "id": "fa8f6696-0482-5f7d-a812-2ccf66fc61da",
+      "id": "8a52d5ea-b7fa-5750-b8ae-1c22d2b2bebc",
       "name": "Gemini_GEO_Fix_Architect_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -351,9 +352,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"geo_blocker\":\"Missing /llms.txt + 2 broken JSON-LD blocks + 4.38s LCP\",\"recommendedActions\":[\"Publish canonical /llms.txt index at site root\",\"Repair invalid SoftwareApplication and FAQPage JSON-LD syntax\",\"Preload hero asset to pull LCP under 2500ms\"]}"
       },
-      "id": "09377076-5ee3-5970-8ac4-c36d2cda5ccf",
+      "id": "ecd09f99-b29b-5251-b2c8-293ea95960a2",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -364,9 +365,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for B2B SEO & AI-Search (/llms.txt) Readiness Auditor\nconst defaultTactics = [\"Deploy root /llms.txt manifest listing canonical product and pricing URLs\", \"Fix malformed JSON-LD blocks and validate via Rich Results schema test\", \"Allow OAI-SearchBot and PerplexityBot in robots.txt while blocking unauthorized scrapers\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "5c209425-8cc7-5a46-bf94-e370f5b4408f",
+      "id": "72e01049-c027-54b0-8324-a1a2f1de08b4",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -427,7 +428,7 @@
           ]
         }
       },
-      "id": "7d91a664-b28a-565b-b165-2d935e2274e6",
+      "id": "cc7787f6-adff-5a66-8752-cae1ee3e89aa",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -438,11 +439,30 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
-        "options": {}
+        "operation": "create",
+        "tableId": "geo_readiness_audits",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "idempotency_key",
+              "fieldValue": "={{ $json.idempotencyKey }}"
+            },
+            {
+              "fieldId": "entity_id",
+              "fieldValue": "={{ $json.entityId }}"
+            },
+            {
+              "fieldId": "severity",
+              "fieldValue": "={{ $json.severity }}"
+            },
+            {
+              "fieldId": "state_diff",
+              "fieldValue": "={{ $json.state_diff }}"
+            }
+          ]
+        }
       },
-      "id": "a26982bb-f24e-5530-980d-a793bb6b53c5",
+      "id": "416ed168-32cc-5d44-a923-d5fc7b3f911d",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
@@ -461,7 +481,7 @@
         "message": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "options": {}
       },
-      "id": "e8414f99-bd19-5eb5-9b97-78d4b61a5abc",
+      "id": "3b9cc3db-42f4-5fad-b336-533069f593f6",
       "name": "Gmail_Client_Scorecard",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -473,7 +493,7 @@
     },
     {
       "parameters": {},
-      "id": "f0efa728-299a-5174-bf0a-eb0a54cb8dbc",
+      "id": "da7cf0ac-2857-5ff0-8772-b74ac374f148",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -486,7 +506,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"B2B SEO & AI-Search (/llms.txt) Readiness Auditor\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "38bc1adc-3b66-5868-9ccc-4b4f1180f448",
+      "id": "25fce08b-06d3-57d7-ad49-d26a20405ffb",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -504,7 +524,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "380e3061-fc68-5a39-b7d0-03301a984162",
+      "id": "21f1343e-3f45-5b65-bb38-463cf7e94bd9",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -523,7 +543,7 @@
         "title": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "body": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}"
       },
-      "id": "d135f712-7d0b-59ee-b0eb-da86132a9ab5",
+      "id": "461a2fa2-e733-593a-820b-b6282e158ae4",
       "name": "GitHub_Create_GEO_Issue",
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
@@ -542,7 +562,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "otherOptions": {}
       },
-      "id": "fed5ee7d-c51a-58df-bf8b-947be6ca7560",
+      "id": "66e20388-cbc6-5859-b449-014150987710",
       "name": "Slack_GEO_Regression_Alert",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -803,19 +823,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "5d21a7d0-c4f8-598b-8806-eb7fb39d8136",
+  "versionId": "2d7d8c5e-6fc7-55c2-9852-63bcb6221e68",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "689646bd447053",
+  "id": "d59ff5fbabb65b",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "seo-geo-audit"

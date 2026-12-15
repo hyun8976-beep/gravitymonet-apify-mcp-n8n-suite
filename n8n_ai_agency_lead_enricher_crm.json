@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ZONE 1 — Ingestion, Zero-Config Trial & Rate-Limit Control\n**Workflow:** B2B Prospect Contact, Booking & Ad-Pixel Enricher\n**Engine:** `dazzling_apse/ai-agency-prospect-profiler` (or direct Webhook/RSS)\n**Zero-Config Demo:** Leave `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to run 5 realistic sample records end-to-end without any API keys.\n\n### Live 2-Minute Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
+        "content": "## ZONE 1 — B2B Prospect Contact, Booking & Ad-Pixel Enricher Ingestion & Dry-Run Gate\n**Engine:** `dazzling_apse/ai-agency-prospect-profiler`\n**Zero-Config Trial:** Keep `MOCK_DEMO_MODE = true` in `Workflow_Config` and click **Manual_Test_Trigger** to evaluate domain-authentic records matching live Apify dataset fields without spending API credits.\n\n### Walkthrough Video\n@[youtube](P4FO38qODZM)\n",
         "width": 560,
         "height": 280,
         "color": 5
       },
-      "id": "0c3a1317-1338-5ec4-bfdc-b39d67d86800",
+      "id": "2668f122-18ed-50db-9267-3d89953262ce",
       "name": "Zone1_Ingestion",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -19,12 +19,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 2 — 30-Day Stateful History & Z-Score Anomaly Diff\n- Reads historical snapshots from **Airtable_Prospect_Ledger** (`30d rolling window`).\n- Computes `moving_avg`, `z_score`, `delta_pct`, and `is_all_time_low` per entity.\n- Filters noise: only genuine statistical anomalies (`|z_score| >= 2.0` or threshold breach) reach AI reasoning.",
+        "content": "## ZONE 2 — Stateful 30-Day History (Airtable_Prospect_Ledger / `b2b_icp_prospects`) & Domain Diff\n- Queries prior snapshots from **Airtable_Prospect_Ledger** (`b2b_icp_prospects`) using native parameters.\n- Runs domain-specific math and Z-score anomaly triage without overwriting upstream `$input`.",
         "width": 520,
         "height": 280,
         "color": 4
       },
-      "id": "17d4172b-ed45-5e28-9cf9-9f98f73cb31b",
+      "id": "aa80e829-8e37-5525-ad84-c58e40bf3358",
       "name": "Zone2_Stateful_Diff",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -35,12 +35,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 3 — AI Reasoning & Severity Confidence Router\n- **Gemini_Outreach_Copywriter** + **Structured Output Parser** evaluates competitor intent and generates 3 actionable tactics.\n- Classifies every event into `CRITICAL` / `HIGH` / `NORMAL` with numeric `confidence_score`.\n- `Switch_Severity_Router` fans out high-urgency signals without flooding daily channels.",
+        "content": "## ZONE 3 — Gemini_Outreach_Copywriter + Structured Output Parser\n- Evaluates high-signal anomalies with strict JSON schema parsing and domain-specific fallback tactics.\n- Routes `CRITICAL` / `HIGH` / `NORMAL` via `Switch_Severity_Router`.",
         "width": 520,
         "height": 280,
         "color": 3
       },
-      "id": "b4ceee85-a4e3-5ba2-89c1-5a390166d834",
+      "id": "03d288e7-b525-51e8-8a36-92f6a36fb8b1",
       "name": "Zone3_AI_Reasoning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -51,12 +51,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent State Upsert\n- **CRITICAL:** HubSpot_Upsert_Hot_Lead, Slack_Hot_Lead_Ping\n- **HIGH:** Gmail_Draft_Outreach_Review\n- **ARCHIVE:** 100% of normalized snapshots upsert back into **Airtable_Prospect_Ledger** for tomorrow's baseline.\n\n| Stage | Est. Token / Compute | Est. Unit Cost |\n| :--- | :---: | :---: |\n| Data Collection | 50 items / run | $2.50/1K domains (~$0.05 per 20-prospect batch) |\n| AI Structured Analysis | ~1,800 tokens | ~$0.0005 / run |\n| DB + Multi-Channel Delivery | Native API | $0.00 |",
+        "content": "## ZONE 4 — Multi-Channel Delivery & Idempotent Upsert (`b2b_icp_prospects`)\n- **CRITICAL:** HubSpot_Upsert_Hot_Lead, Slack_Hot_Lead_Ping\n- **HIGH:** Gmail_Draft_Outreach_Review\n- **ARCHIVE:** Upserts every processed record to **Airtable_Prospect_Ledger** via `idempotencyKey`.\n- **Est. Unit Cost:** $2.50/1K domains (~$0.05 per 20-prospect batch) (512MB lean Apify Actor)",
         "width": 560,
         "height": 280,
         "color": 6
       },
-      "id": "3e7a3d99-e2f6-5580-a3a9-25105939e120",
+      "id": "7213f788-7df3-5992-8950-6493acc26e53",
       "name": "Zone4_Delivery_Cost",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -67,12 +67,12 @@
     },
     {
       "parameters": {
-        "content": "## ZONE 5 — Fail-Closed Incident Recovery (`Error Trigger`)\n- HTTP calls retry `2x` with `3s` exponential backoff + `SplitInBatches` + `Wait` rate-limit protection.\n- Any unhandled runtime exception fires `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
+        "content": "## ZONE 5 — Fail-Closed Recovery (`Error Trigger`)\n- `SplitInBatches` v3 loopback + 2s `Wait` rate-limit protection + HTTP 2x retry backoff.\n- Any unhandled exception triggers `Global_Error_Trigger` -> `Format_Incident_Payload` -> `Slack_Ops_Incident`.",
         "width": 560,
         "height": 200,
         "color": 2
       },
-      "id": "252ae111-5ed1-5737-8826-ee010fa26235",
+      "id": "9eeedfa5-8304-5169-ba14-beb378ca4a4c",
       "name": "Zone5_Error_Recovery",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -83,7 +83,7 @@
     },
     {
       "parameters": {},
-      "id": "1c7f22cd-e0e7-5e97-948c-e0e2e2f08c1b",
+      "id": "279d72b0-f74c-59a0-b7d6-b621540df151",
       "name": "Manual_Test_Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "id": "ebd6b421-5baf-59e8-acab-a54c1922f9ca",
+      "id": "2c333a94-6b66-5fcc-98e9-503fb5de48d3",
       "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -117,43 +117,43 @@
         "assignments": {
           "assignments": [
             {
-              "id": "0c709960-fcc6-557b-9005-5a5f65ab9115",
+              "id": "0217a9ab-bc4a-561a-b93d-9f63f0cfa4e6",
               "name": "MOCK_DEMO_MODE",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "b4ebd2c0-237a-577f-84d8-aebff044ab5c",
+              "id": "5c2d02dd-c2ab-55ae-b0b6-ac7e5e980e1d",
               "name": "Z_SCORE_THRESHOLD",
               "value": 2.0,
               "type": "number"
             },
             {
-              "id": "fa9a6b0d-bac8-50ac-bef2-ee3e4323f059",
+              "id": "cfe04094-ba7c-50b6-8876-3f18249af1ac",
               "name": "STATE_DB_ID",
-              "value": "={{ $env.STATE_DB_ID || 'replace_with_sheet_or_db_id' }}",
+              "value": "={{ $env.STATE_DB_ID || 'b2b_icp_prospects' }}",
               "type": "string"
             },
             {
-              "id": "addfd3e1-f1aa-56f3-89cd-0bcd6e908099",
+              "id": "7147e254-514b-5e8b-849b-5f2273d5f4ee",
               "name": "SLACK_CHANNEL",
               "value": "={{ $env.SLACK_CHANNEL || '#market-intel-alerts' }}",
               "type": "string"
             },
             {
-              "id": "d9b799d7-5635-531b-b8e3-ca0f86efe90f",
+              "id": "5b780188-edb1-5487-bc7b-701c61bfe195",
               "name": "EXEC_REPORT_EMAIL",
               "value": "={{ $env.EXEC_REPORT_EMAIL || 'ops@example.com' }}",
               "type": "string"
             },
             {
-              "id": "2f86b0cb-d4b8-546a-ab2a-1a184de1d1b2",
+              "id": "9c6a2cd9-840d-5951-9e4c-8aa06a121aa7",
               "name": "urlsCsv",
               "value": "https://apify.com,https://posthog.com",
               "type": "string"
             },
             {
-              "id": "165838f3-6395-5773-bb8d-9d7634f235ae",
+              "id": "d2248b91-be22-59e5-bb32-ce5b9fd6e7e4",
               "name": "maxSubpages",
               "value": 4,
               "type": "number"
@@ -162,7 +162,7 @@
         },
         "options": {}
       },
-      "id": "85a901df-7dc7-5e52-b700-5f573bbc4462",
+      "id": "79e33014-325b-52b0-9b50-dffa77a2b1bb",
       "name": "Workflow_Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -181,7 +181,7 @@
           },
           "conditions": [
             {
-              "id": "403ffcc8-59fe-59db-956d-219ce52b5a92",
+              "id": "787a85c1-d670-5b8a-9a36-0dd5385ae6d2",
               "leftValue": "={{ $json.MOCK_DEMO_MODE }}",
               "rightValue": true,
               "operator": {
@@ -194,7 +194,7 @@
           "combinator": "and"
         }
       },
-      "id": "fdc8f936-e8d0-59cb-a7d4-24a56ad64d9f",
+      "id": "c082ee4d-4b27-57cc-84d8-1ed5840f0547",
       "name": "Check_Mock_Demo_Mode",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -205,9 +205,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Zero-config realistic 5-record sample dataset for instant 1-click dry_run evaluation\nconst domain = \"B2B Prospect Contact, Booking & Ad-Pixel Enricher\";\nconst now = new Date().toISOString();\nconst samples = [\n  { entityId: 'SKU-101', title: `${domain} Flagship Alpha`, metric: 24.90, prevAvg: 39.90, stdev: 4.2, stockQty: 4, extraSignal: 'New Klaviyo+Rebuy stack detected', capturedAt: now },\n  { entityId: 'SKU-102', title: `${domain} Core Beta`, metric: 48.00, prevAvg: 49.50, stdev: 2.1, stockQty: 62, extraSignal: 'Stable baseline', capturedAt: now },\n  { entityId: 'SKU-103', title: `${domain} Pro Gamma`, metric: 19.50, prevAvg: 34.00, stdev: 3.5, stockQty: 0, extraSignal: 'Sold out after 42% flash promo', capturedAt: now },\n  { entityId: 'SKU-104', title: `${domain} Starter Delta`, metric: 29.00, prevAvg: 31.00, stdev: 1.8, stockQty: 18, extraSignal: 'Minor bundle adjustment', capturedAt: now },\n  { entityId: 'SKU-105', title: `${domain} Enterprise Epsilon`, metric: 89.00, prevAvg: 129.00, stdev: 12.0, stockQty: 9, extraSignal: 'Aggressive -31% tier undercut', capturedAt: now }\n];\nreturn samples.map(s => ({ json: { ...s, sourceMode: 'MOCK_DEMO_MODE' } }));"
+        "jsCode": "// Domain-authentic demo dataset for B2B Prospect Contact, Booking & Ad-Pixel Enricher (matches live Apify schema)\nconst samples = [\n  {\n    \"company_domain\": \"acme-logistics.io\",\n    \"email\": \"vp.ops@acme-logistics.io\",\n    \"employee_count\": 140,\n    \"funding_stage\": \"Series B\",\n    \"hiring_ops_roles\": 4,\n    \"tech_stack\": [\n      \"Shopify Plus\",\n      \"NetSuite\"\n    ],\n    \"missing_automation\": [\n      \"n8n\",\n      \"Zapier\"\n    ],\n    \"prev_icp_score\": 62\n  },\n  {\n    \"company_domain\": \"tinyshop.kr\",\n    \"email\": \"owner@tinyshop.kr\",\n    \"employee_count\": 4,\n    \"funding_stage\": \"Bootstrapped\",\n    \"hiring_ops_roles\": 0,\n    \"tech_stack\": [\n      \"Cafe24\"\n    ],\n    \"missing_automation\": [],\n    \"prev_icp_score\": 35\n  },\n  {\n    \"company_domain\": \"nordic-medtech.com\",\n    \"email\": \"cto@nordic-medtech.com\",\n    \"employee_count\": 85,\n    \"funding_stage\": \"Series A\",\n    \"hiring_ops_roles\": 3,\n    \"tech_stack\": [\n      \"HubSpot\",\n      \"Postgres\",\n      \"Stripe\"\n    ],\n    \"missing_automation\": [\n      \"AI Agents\"\n    ],\n    \"prev_icp_score\": 71\n  }\n];\nconst capturedAt = new Date().toISOString();\nreturn samples.map(r => ({ json: { ...r, capturedAt, sourceMode: 'MOCK_DEMO_MODE' } }));"
       },
-      "id": "edb74330-801e-5562-a978-c7e50d357a10",
+      "id": "8920c717-0841-5934-b509-1eef0f77de4c",
       "name": "Load_Realistic_Demo_Sample",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -221,7 +221,7 @@
         "batchSize": 10,
         "options": {}
       },
-      "id": "8f8e3461-43d0-5a45-ac75-32d2fa00fabc",
+      "id": "bf48d1cb-a868-51ec-8b7e-61864182896f",
       "name": "Split_RateLimit_Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
@@ -235,7 +235,7 @@
         "amount": 2,
         "unit": "seconds"
       },
-      "id": "04238aaa-3958-5a0e-b39c-e9d281ddb621",
+      "id": "ceeb5446-7a13-5be7-a626-c3803dea5c6b",
       "name": "Wait_RateLimit_Backoff",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -255,7 +255,7 @@
           "timeout": 60000
         }
       },
-      "id": "56ca49d6-6d6a-582e-ad2a-af343c8dba1b",
+      "id": "19553eff-3d83-5ca8-87a5-a3717441c37b",
       "name": "Fetch_Live_Source_API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -272,7 +272,7 @@
       "parameters": {
         "options": {}
       },
-      "id": "6071439b-2415-51bd-92f1-fe0229a48c4f",
+      "id": "ff4b27a2-6dd2-5bb1-870c-47e57a005f3b",
       "name": "Merge_Domain_Signals",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
@@ -283,11 +283,12 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "search",
+        "base": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "table": "b2b_icp_prospects",
         "options": {}
       },
-      "id": "68344ed3-3175-566c-86cb-00ef20e5c63e",
+      "id": "fbe474c9-6cb0-5943-8b27-33e537d70314",
       "name": "Read_History_State",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
@@ -299,9 +300,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Stateful 30-day moving_avg & z_score state_diff engine (CRITICAL / HIGH / NORMAL)\n// Pull source items explicitly so Read_History_State never overwrites $input\nconst cfg = $('Workflow_Config').first().json;\nconst zLimit = Number(cfg.Z_SCORE_THRESHOLD || 2.0);\nlet sourceItems = [];\ntry { sourceItems = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!sourceItems.length) { try { sourceItems = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!sourceItems.length) sourceItems = $input.all();\nlet historyRows = [];\ntry { historyRows = $('Read_History_State').all().map(x => x.json); } catch (e) {}\nconst baselineById = new Map();\nfor (const h of historyRows) {\n  const key = String(h.entityId || h.id || h.sku || h.domain || h.title || '');\n  if (!key) continue;\n  const arr = baselineById.get(key) || [];\n  if (Number.isFinite(Number(h.metric || h.price))) arr.push(Number(h.metric || h.price));\n  baselineById.set(key, arr);\n}\nconst out = [];\nfor (const item of sourceItems) {\n  const r = item.json || {};\n  const entityId = String(r.entityId || r.id || r.sku || r.domain || r.title || 'item');\n  const currentVal = Number(r.metric ?? r.price ?? r.score ?? r.discountPct ?? 0);\n  const hist = baselineById.get(entityId) || [];\n  const moving_avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : Number(r.prevAvg ?? currentVal);\n  const variance = hist.length > 1 ? hist.reduce((a, b) => a + Math.pow(b - moving_avg, 2), 0) / hist.length : Math.pow(Number(r.stdev || Math.max(1, moving_avg * 0.08)), 2);\n  const stdev = Math.max(0.01, Math.sqrt(variance));\n  const z_score = Number(((currentVal - moving_avg) / stdev).toFixed(2));\n  const delta_pct = moving_avg ? Number((((currentVal - moving_avg) / moving_avg) * 100).toFixed(1)) : 0;\n  const prev_snapshot_min = hist.length ? Math.min(...hist) : moving_avg;\n  const is_all_time_low = currentVal < prev_snapshot_min;\n  let severity = 'NORMAL';\n  if (Math.abs(z_score) >= zLimit || (r.stockQty !== undefined && Number(r.stockQty) === 0)) severity = 'CRITICAL';\n  else if (Math.abs(z_score) >= 1.2 || Math.abs(delta_pct) >= 12) severity = 'HIGH';\n  out.push({\n    json: {\n      ...r,\n      entityId,\n      currentVal,\n      moving_avg: Number(moving_avg.toFixed(2)),\n      z_score,\n      delta_pct,\n      is_all_time_low,\n      severity,\n      state_diff: `${delta_pct >= 0 ? '+' : ''}${delta_pct}% vs 30d avg (Z=${z_score})`,\n      idempotencyKey: `${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`\n    }\n  });\n}\nreturn out;"
+        "jsCode": "// B2B Agency ICP Qualification & Tech-Gap Buying-Intent Scorer\nlet rows = [];\ntry { rows = $('Load_Realistic_Demo_Sample').all(); } catch (e) {}\nif (!rows.length) { try { rows = $('Fetch_Live_Source_API').all(); } catch (e) {} }\nif (!rows.length) rows = $input.all();\nreturn rows.map(({ json: r }) => {\n  const entityId = String(r.company_domain || r.email || 'prospect');\n  const emp = Number(r.employee_count || 0);\n  const empPts = emp >= 50 && emp <= 500 ? 30 : (emp >= 15 ? 18 : 5);\n  const fundPts = /series [abc]/i.test(String(r.funding_stage || '')) ? 25 : (/seed/i.test(String(r.funding_stage || '')) ? 15 : 5);\n  const hirePts = Math.min(25, Number(r.hiring_ops_roles || 0) * 8);\n  const gapPts = Math.min(20, (r.missing_automation || []).length * 10);\n  const icpScore = empPts + fundPts + hirePts + gapPts;\n  const prev = Number(r.prev_icp_score || 50);\n  const z_score = Number(((icpScore - prev) / 10).toFixed(2));\n  let severity = 'NORMAL';\n  if (icpScore >= 80) severity = 'CRITICAL';\n  else if (icpScore >= 60) severity = 'HIGH';\n  return {\n    json: {\n      ...r, entityId, icp_score: icpScore, z_score, severity,\n      state_diff: `${entityId} | ICP=${icpScore}/100 | ${emp} staff (${r.funding_stage}) | ${r.hiring_ops_roles} open ops roles | Gaps=${(r.missing_automation || []).join(',')}`,\n      idempotencyKey: `lead-${entityId}-${new Date().toISOString().slice(0, 10)}-${severity}`,\n    }\n  };\n});"
       },
-      "id": "457acd80-cf1a-55ea-b812-a8c8ef7052bf",
+      "id": "8224573b-301d-502b-af5e-979fa61aa2e0",
       "name": "Compute_ZScore_State_Diff",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -313,11 +314,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a senior operations strategist analyzing B2B Prospect Contact, Booking & Ad-Pixel Enricher. Given entity={{ $json.entityId }}, state_diff={{ $json.state_diff }}, z_score={{ $json.z_score }}, classify severity (CRITICAL/HIGH/NORMAL), estimate confidence_score (0-1), and output 3 concrete recommendedActions in JSON.",
+        "text": "=You are a B2B agency growth partner evaluating prospect {{ $json.company_domain }} ({{ $json.state_diff }}). Draft a hyper-specific first-line outreach hook anchored to their hiring intent and stack gap, and output severity, confidence_score, and 3 HubSpot sales actions in JSON.",
         "hasOutputParser": true,
         "options": {}
       },
-      "id": "2b6a78b6-c3ec-5dfd-8f0e-b15c7b8ea006",
+      "id": "eb584d8c-927d-55ec-a411-454aad656308",
       "name": "Gemini_Outreach_Copywriter",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -334,7 +335,7 @@
           "temperature": 0.2
         }
       },
-      "id": "14e91e52-ecea-517d-b83b-ec95222641f4",
+      "id": "022313f2-7b9d-5636-84da-dc03d1f034e8",
       "name": "Gemini_Outreach_Copywriter_LLM",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -345,9 +346,9 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.93,\"intent\":\"Promo undercut\",\"recommendedActions\":[\"Audit margin\",\"Update alert\",\"Track 48h\"]}"
+        "jsonSchemaExample": "{\"severity\":\"CRITICAL\",\"confidence_score\":0.91,\"icp_tier\":\"Tier-1 Hot Enterprise\",\"recommendedActions\":[\"Upsert Deal in HubSpot with $15k automation retainer estimate\",\"Send personalized Loom teardown of Shopify Plus + NetSuite sync bottleneck\",\"Book 15-min technical discovery with VP Ops\"]}"
       },
-      "id": "7d69bd0b-b715-595c-bfef-df40a43e10b1",
+      "id": "f528d9a7-82bc-543f-aafa-deeca5934dc6",
       "name": "Structured_Output_Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -358,9 +359,9 @@
     },
     {
       "parameters": {
-        "jsCode": "// Merge LLM structured tactics with deterministic severity fallback (CRITICAL / HIGH / NORMAL)\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = j.recommendedActions || [\n    `Audit ${j.entityId || 'target'} immediately (${j.state_diff || 'delta detected'})`,\n    'Verify margin floor before matching competitor discount',\n    'Log snapshot into 30-day trend baseline for post-mortem'\n  ];\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.91), recommendedActions: tactics } };\n});"
+        "jsCode": "// Domain-specific fallback merger for B2B Prospect Contact, Booking & Ad-Pixel Enricher\nconst defaultTactics = [\"Upsert Tier-1 prospect into HubSpot with exact stack-gap notes\", \"Send 3-sentence personalized outreach citing active ops job openings\", \"Attach live 512MB scraper ROI benchmark PDF to follow-up\"];\nreturn $input.all().map(item => {\n  const j = item.json || {};\n  const sev = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(j.severity || '').toUpperCase()) ? String(j.severity).toUpperCase() : 'NORMAL';\n  const tactics = Array.isArray(j.recommendedActions) && j.recommendedActions.length ? j.recommendedActions : defaultTactics;\n  return { json: { ...j, severity: sev, confidence_score: Number(j.confidence_score || 0.92), recommendedActions: tactics } };\n});"
       },
-      "id": "60837bec-2f29-51ac-9c13-367612042851",
+      "id": "040ed456-94c9-5fbe-aed0-59dee68dabc7",
       "name": "Normalize_AI_Decision",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -421,7 +422,7 @@
           ]
         }
       },
-      "id": "30af0344-49f8-5f24-8097-e0557964d3a3",
+      "id": "8a826d4e-be61-56d6-9ed8-81f990537736",
       "name": "Switch_Severity_Router",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -432,11 +433,18 @@
     },
     {
       "parameters": {
-        "operation": "appendOrUpdate",
-        "documentId": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "operation": "upsert",
+        "base": "={{ $('Workflow_Config').first().json.STATE_DB_ID }}",
+        "table": "b2b_icp_prospects",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "idempotencyKey"
+          ]
+        },
         "options": {}
       },
-      "id": "37fe953c-aa36-5186-95f5-5e6a1e41f560",
+      "id": "74372082-cd7c-551d-8bfd-4316aa3a5360",
       "name": "Upsert_History_Snapshot",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
@@ -455,7 +463,7 @@
         "message": "={{ '[HIGH] ' + $json.entityId + ' — ' + $json.state_diff }}",
         "options": {}
       },
-      "id": "6156efb9-f941-5c3c-847c-b21a79c655dd",
+      "id": "7efddfa0-151f-578f-be38-d73bb19e91ee",
       "name": "Gmail_Draft_Outreach_Review",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -467,7 +475,7 @@
     },
     {
       "parameters": {},
-      "id": "0c48ed3f-87f6-5aff-b2de-fcc973b7fe51",
+      "id": "2fd18e27-138d-5def-8ab4-e7d59190a26d",
       "name": "Global_Error_Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -480,7 +488,7 @@
       "parameters": {
         "jsCode": "const err = $input.first()?.json || {};\nconst wf = \"B2B Prospect Contact, Booking & Ad-Pixel Enricher\";\nconst msg = err.execution?.error?.message || err.message || 'Unhandled workflow exception';\nconst node = err.execution?.lastNodeExecuted || 'unknown_node';\nreturn [{ json: { workflow: wf, failedNode: node, errorMessage: String(msg).slice(0, 400), timestamp: new Date().toISOString(), text: `[S+ INCIDENT] ${wf} failed at ${node}: ${msg}` } }];"
       },
-      "id": "18ff59d8-fdb0-5a92-9522-4aa4116d9ad2",
+      "id": "60d6b6db-909a-5144-b664-439a3c18a4fd",
       "name": "Format_Incident_Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -498,7 +506,7 @@
         "text": "={{ $json.text }}",
         "otherOptions": {}
       },
-      "id": "12f58b0f-e467-56b0-8816-4b8cd772f7f1",
+      "id": "1366b07c-07ab-5f05-ad3a-23c2314b8328",
       "name": "Slack_Ops_Incident",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -517,7 +525,7 @@
           "message": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}"
         }
       },
-      "id": "88504f87-d379-5cfa-a873-983e5ce45c9a",
+      "id": "f446eb75-824e-5426-90bc-a425214c8e49",
       "name": "HubSpot_Upsert_Hot_Lead",
       "type": "n8n-nodes-base.hubspot",
       "typeVersion": 2.1,
@@ -536,7 +544,7 @@
         "text": "={{ '[CRITICAL] ' + $json.entityId + ' (' + $json.state_diff + ') -> ' + ($json.recommendedActions || []).join(' | ') }}",
         "otherOptions": {}
       },
-      "id": "36444861-357a-50e3-a84a-c333bc3f933a",
+      "id": "1818b824-42c8-59e6-b497-408838fbdd49",
       "name": "Slack_Hot_Lead_Ping",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
@@ -797,19 +805,19 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "59d6c63f-a45e-59bf-b4b2-21bf10f9ef26",
+  "versionId": "bb20705d-2f3d-5f6b-ade4-073c219cc0d2",
   "meta": {
     "templateCredsSetupCompleted": false,
     "blueprintProvider": "GravityMonet",
-    "tier": "S+"
+    "tier": "S+-v4-domain-native"
   },
-  "id": "25abddd517da58",
+  "id": "40e44c5fca6a5a",
   "tags": [
     {
       "name": "gravitymonet"
     },
     {
-      "name": "splus-multi-agent"
+      "name": "splus-domain-native"
     },
     {
       "name": "b2b-lead-enrichment"

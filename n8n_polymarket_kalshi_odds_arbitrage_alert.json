@@ -3,45 +3,405 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Polymarket vs Kalshi Cross-Venue Spread Radar\n**Actor:** `dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage` (512 MB Browser-Free)\n**Est. Unit Cost:** $1.50/1K markets (~$0.045 per 30-market scan)\n\n**Use Case:** Monitors implied probabilities, 24h volume, whale velocity ratios, and cross-venue spreads between Polymarket and Kalshi (informational data feed only).\n**Agency Packaging Idea:** Used by market research teams and prediction-market analysts to track liquidity shifts and cross-exchange odds divergence.",
+        "width": 520,
+        "height": 235,
+        "color": 5
+      },
+      "id": "b4235fb1-c7ad-5a4e-b2da-9100b0f7dd9f",
+      "name": "Note_Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "width": 520,
+        "height": 235,
+        "color": 4
+      },
+      "id": "b45d39c8-20d9-5d5c-9feb-a85a0ad90a9a",
+      "name": "Note_Setup_Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `abs(arbitrageSpreadPct) >= minSpreadPct OR whaleVelocityRatio >= minWhaleRatio` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
+        "width": 540,
+        "height": 235,
+        "color": 6
+      },
+      "id": "e71207e3-b9c4-547a-877b-69558129c538",
+      "name": "Note_Routing_Safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ecd79edc-2a10-5536-aa23-e5f79f813ade",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        310
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 2 }]
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
         }
       },
-      "name": "Every 2 Hours Odds Check",
+      "id": "43a3d779-771f-501a-9837-5e875955899b",
+      "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
-      "position": [220, 300]
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbf25a9f-feeb-504c-994a-1c20b5e4e69d",
+              "name": "minVolumeUsd",
+              "value": 10000,
+              "type": "number"
+            },
+            {
+              "id": "02bf9753-b68c-53a3-a053-bb5c6469d7e0",
+              "name": "maxMarketsPerExchange",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "a432d598-05b0-549b-8cb2-8c6838a2277d",
+              "name": "minSpreadPct",
+              "value": 2.5,
+              "type": "number"
+            },
+            {
+              "id": "516b0b5c-8bfe-5fac-9294-e6e83bfef232",
+              "name": "minWhaleRatio",
+              "value": 2.0,
+              "type": "number"
+            },
+            {
+              "id": "dd9aa400-a96c-59d8-90bd-4d0cd1e96dee",
+              "name": "alertWebhookUrl",
+              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1604b6b-e11d-53a8-a8b0-0aa10d1d4d04",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        390
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/dazzling_apse~polymarket-kalshi-prediction-market-odds-arbitrage/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~polymarket-kalshi-prediction-market-odds-arbitrage/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"query\": \"\",\n  \"exchanges\": [\"polymarket\", \"kalshi\"],\n  \"maxMarketsPerExchange\": 15,\n  \"minVolumeUsd\": 10000,\n  \"timeoutSecs\": 12\n}"
+        "jsonBody": "={{ JSON.stringify({ query: \"\", exchanges: [\"polymarket\", \"kalshi\"], maxMarketsPerExchange: Number($json.maxMarketsPerExchange || 15), minVolumeUsd: Number($json.minVolumeUsd || 10000), timeoutSecs: 12 }) }}",
+        "options": {
+          "timeout": 60000
+        }
       },
-      "name": "Run Polymarket & Kalshi Odds Actor",
+      "id": "60bcb9ba-fcb6-586e-a97e-6a4f87e30002",
+      "name": "Run_Apify_Actor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [
+        660,
+        390
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({\n  json: {\n    exchange: i.json.exchange,\n    question: i.json.question,\n    yesProbPct: i.json.yes_prob_pct,\n    volume24hUsd: i.json.volume_24h_usd,\n    volumeTotalUsd: i.json.volume_total_usd,\n    arbitrageSpreadPct: i.json.arbitrage_spread_pct\n  }\n}));"
+        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst minSpread = Number(cfg.minSpreadPct ?? 2.5);\nconst minWhale = Number(cfg.minWhaleRatio ?? 2.0);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const spread = Math.abs(Number(d.arbitrage_spread_pct || 0));\n  const whale = Number(d.whale_velocity_ratio || 0);\n  const reasons = [];\n  if (spread >= minSpread) reasons.push(`Spread ${spread.toFixed(2)}%`);\n  if (whale >= minWhale) reasons.push(`Whale velocity ${whale.toFixed(2)}x`);\n  return {\n    json: {\n      exchange: d.exchange ?? '',\n      question: d.question ?? '',\n      yesProbPct: d.yes_prob_pct ?? null,\n      bidAskSpreadPct: d.bid_ask_spread_pct ?? null,\n      volume24hUsd: d.volume_24h_usd ?? null,\n      whaleVelocityRatio: whale,\n      arbitrageSpreadPct: spread,\n      url: d.url ?? '',\n      headline: `[${d.exchange ?? ''}] ${String(d.question || '').slice(0, 90)}`,\n      isAlert: reasons.length > 0,\n      alertReason: reasons.join(' | ')\n    }\n  };\n});"
       },
-      "name": "Rank Spread Opportunities",
+      "id": "ad3a69d8-56d2-53cc-823b-67470928d8c0",
+      "name": "Normalize_and_Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "060d26cb-671c-526a-9b90-95cb9db16752",
+              "leftValue": "={{ $json.isAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "703ff95b-a7ca-54c6-bdac-4d3fcd96b67c",
+      "name": "Check_Alert_Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"Polymarket vs Kalshi Cross-Venue Spread Radar\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+      },
+      "id": "572fc272-de52-5313-a9fc-896774583f01",
+      "name": "Build_Executive_Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "117fc215-1227-51e6-baf7-34c347e19ec1",
+      "name": "Send_Alert_Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
+      },
+      "id": "138eec4f-cd9b-5fd7-827a-a78b3235cb49",
+      "name": "Format_Archive_Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+      },
+      "id": "3704676c-05f5-5030-895b-86095a2057cb",
+      "name": "Format_Error_Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1fc2026-a343-565b-b541-3653f782f8f6",
+      "name": "Send_Error_Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        600
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
+  "pinData": {},
   "connections": {
-    "Every 2 Hours Odds Check": {
-      "main": [[{ "node": "Run Polymarket & Kalshi Odds Actor", "type": "main", "index": 0 }]]
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Run Polymarket & Kalshi Odds Actor": {
-      "main": [[{ "node": "Rank Spread Opportunities", "type": "main", "index": 0 }]]
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Run_Apify_Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run_Apify_Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize_and_Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Error_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_and_Score": {
+      "main": [
+        [
+          {
+            "node": "Check_Alert_Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format_Archive_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Alert_Threshold": {
+      "main": [
+        [
+          {
+            "node": "Build_Executive_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build_Executive_Digest": {
+      "main": [
+        [
+          {
+            "node": "Send_Alert_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Error_Alert": {
+      "main": [
+        [
+          {
+            "node": "Send_Error_Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4e568c83-bb81-514c-b645-4e69a7a96e4d",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet"
+  },
+  "id": "4ad196d89e5258",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "apify"
+    },
+    {
+      "name": "prediction-markets"
+    }
+  ]
 }

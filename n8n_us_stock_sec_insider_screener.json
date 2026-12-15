@@ -3,45 +3,411 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## US Stock SEC Form 4 & RSI-14 Research Digest\n**Actor:** `dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener` (512 MB Browser-Free)\n**Est. Unit Cost:** $2.00/1K tickers (~$0.01 per 5-ticker watchlist scan)\n\n**Use Case:** Combines SEC EDGAR XBRL fundamentals, 90-day Form 4 insider filings, and RSI-14 technical readings for engineering/research watchlists (informational only; not financial advice).\n**Agency Packaging Idea:** Powers automated daily equity research tables for financial newsletters, Notion dashboards, and data teams.",
+        "width": 520,
+        "height": 235,
+        "color": 5
+      },
+      "id": "fe2ca303-25d5-54c3-88b9-e8346e60dea2",
+      "name": "Note_Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "width": 520,
+        "height": 235,
+        "color": 4
+      },
+      "id": "83071f49-8c7a-5ab8-a9bc-8e02415bf489",
+      "name": "Note_Setup_Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `rsi14 <= oversoldRsi OR rsi14 >= overboughtRsi OR insiderFilings90d >= minForm4` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
+        "width": 540,
+        "height": 235,
+        "color": 6
+      },
+      "id": "a13a6a46-ee59-5608-9d1b-e9c16b4a58f9",
+      "name": "Note_Routing_Safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "20858b5b-6e83-511e-abd3-f53d25511d98",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        310
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "days", "daysInterval": 1 }]
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
         }
       },
-      "name": "Daily Pre-Market Screener",
+      "id": "04d2f48f-39b6-5033-9cf4-12cc3d330a15",
+      "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
-      "position": [220, 300]
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52e487d8-68e9-567e-a735-469197738b4b",
+              "name": "tickersCsv",
+              "value": "AAPL,NVDA,MSFT,AMZN",
+              "type": "string"
+            },
+            {
+              "id": "ad180b80-1f44-56dd-9f14-aa97c284dd15",
+              "name": "priceRange",
+              "value": "6mo",
+              "type": "string"
+            },
+            {
+              "id": "2bbc7f92-aa39-54d9-9305-6bb11f5818d9",
+              "name": "oversoldRsi",
+              "value": 35,
+              "type": "number"
+            },
+            {
+              "id": "fd9da545-8328-5da4-88f1-dfab6646e42b",
+              "name": "overboughtRsi",
+              "value": 70,
+              "type": "number"
+            },
+            {
+              "id": "03d376f9-5cd4-5653-9a1a-5dd1d4c4d65c",
+              "name": "minForm4",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "b395d5e8-eb37-59c9-b1c3-0839b8740dc6",
+              "name": "alertWebhookUrl",
+              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e0ec982d-826c-5957-8632-843b1dec4ae0",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        390
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/dazzling_apse~us-stock-sec-xbrl-insider-valuation-momentum-screener/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~us-stock-sec-xbrl-insider-valuation-momentum-screener/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"tickers\": [\"AAPL\", \"NVDA\", \"MSFT\", \"AMZN\"],\n  \"priceRange\": \"6mo\",\n  \"timeoutSecs\": 12\n}"
+        "jsonBody": "={{ JSON.stringify({ tickers: String($json.tickersCsv || \"AAPL,NVDA,MSFT,AMZN\").split(\",\").map(s => s.trim().toUpperCase()).filter(Boolean), priceRange: String($json.priceRange || \"6mo\"), timeoutSecs: 12 }) }}",
+        "options": {
+          "timeout": 60000
+        }
       },
-      "name": "Run US Stock SEC & Momentum Screener",
+      "id": "11afbdf3-de83-5a09-9e42-f2e37ffe6ebe",
+      "name": "Run_Apify_Actor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [
+        660,
+        390
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({\n  json: {\n    ticker: i.json.ticker,\n    latestCloseUsd: i.json.latest_close_usd,\n    rsi14: i.json.rsi_14,\n    insiderFilings90d: i.json.form4_insider_filings_90d,\n    revenueAnnualUsd: i.json.revenue_annual_usd,\n    qualityMomentumScore: i.json.quality_momentum_score\n  }\n}));"
+        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst lowRsi = Number(cfg.oversoldRsi ?? 35);\nconst highRsi = Number(cfg.overboughtRsi ?? 70);\nconst minF4 = Number(cfg.minForm4 ?? 1);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const rsi = d.rsi_14 === undefined || d.rsi_14 === null ? null : Number(d.rsi_14);\n  const f4 = Number(d.form4_insider_filings_90d || 0);\n  const reasons = [];\n  if (rsi !== null && rsi <= lowRsi) reasons.push(`RSI ${rsi} <= ${lowRsi}`);\n  if (rsi !== null && rsi >= highRsi) reasons.push(`RSI ${rsi} >= ${highRsi}`);\n  if (f4 >= minF4) reasons.push(`Form 4 filings (90d): ${f4}`);\n  return {\n    json: {\n      ticker: d.ticker ?? '',\n      companyName: d.company_name ?? '',\n      latestCloseUsd: d.latest_close_usd ?? null,\n      return20dPct: d.return_20d_pct ?? null,\n      rsi14: rsi,\n      insiderFilings90d: f4,\n      qualityMomentumScore: d.quality_momentum_score ?? null,\n      url: d.url ?? '',\n      headline: `${d.ticker ?? ''} ($${d.latest_close_usd ?? '-'})`,\n      isAlert: reasons.length > 0,\n      alertReason: reasons.join(' | ')\n    }\n  };\n});"
       },
-      "name": "Extract Screener Digest",
+      "id": "becb5ec5-f1bf-53b7-a342-3308eb746b31",
+      "name": "Normalize_and_Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "33ecf79f-6631-5cf3-ad42-9eb51d0bf783",
+              "leftValue": "={{ $json.isAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cb59c7f2-976f-5d81-9b13-7417f1d5915c",
+      "name": "Check_Alert_Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"US Stock SEC Form 4 & RSI-14 Research Digest\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+      },
+      "id": "0af2c176-1652-5ad9-95fa-aacc668c4846",
+      "name": "Build_Executive_Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "542f6f15-bc6e-50d1-9fe8-cbff66cd9750",
+      "name": "Send_Alert_Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
+      },
+      "id": "64c0238d-39c3-521a-8636-89d61b459280",
+      "name": "Format_Archive_Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+      },
+      "id": "81c94912-bc31-578f-9034-5c413aa531fd",
+      "name": "Format_Error_Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "40f039b5-060a-598f-ac2d-e7238f78e010",
+      "name": "Send_Error_Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        600
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
+  "pinData": {},
   "connections": {
-    "Daily Pre-Market Screener": {
-      "main": [[{ "node": "Run US Stock SEC & Momentum Screener", "type": "main", "index": 0 }]]
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Run US Stock SEC & Momentum Screener": {
-      "main": [[{ "node": "Extract Screener Digest", "type": "main", "index": 0 }]]
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Run_Apify_Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run_Apify_Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize_and_Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Error_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_and_Score": {
+      "main": [
+        [
+          {
+            "node": "Check_Alert_Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format_Archive_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Alert_Threshold": {
+      "main": [
+        [
+          {
+            "node": "Build_Executive_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build_Executive_Digest": {
+      "main": [
+        [
+          {
+            "node": "Send_Alert_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Error_Alert": {
+      "main": [
+        [
+          {
+            "node": "Send_Error_Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "819dc8ae-5423-56f8-ada6-bc677f4fa9c2",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet"
+  },
+  "id": "9343936d8e325e",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "apify"
+    },
+    {
+      "name": "market-research"
+    }
+  ]
 }

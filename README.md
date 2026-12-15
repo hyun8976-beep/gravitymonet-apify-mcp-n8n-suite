@@ -1,6 +1,8 @@
-# GravityMonet Global MCP & n8n Automation Templates (59 Apify Actors)
+# GravityMonet Global MCP & Production n8n Automation Suite (59 Apify Actors)
 
-Ready-to-import **Model Context Protocol (MCP)** configs (including our **Live Native Standby HTTP MCP Server**) and **8 credential-clean n8n v1 workflow JSON templates** powered by GravityMonet's browser-free, SSRF-hardened `512 MB` Python Apify Actors ([apify.com/dazzling_apse](https://apify.com/dazzling_apse)).
+Ready-to-import **Model Context Protocol (MCP)** configs (including our **Live Native Standby HTTP MCP Server**) and **8 production-grade 14-node n8n v1 workflow JSON templates** powered by GravityMonet's browser-free, SSRF-hardened `512 MB` Python Apify Actors ([apify.com/dazzling_apse](https://apify.com/dazzling_apse)).
+
+> **Transparency Note:** All templates are credential-clean, run on self-hosted or cloud n8n, and use GravityMonet's 512 MB browser-free Apify Actors (`dazzling_apse`).
 
 ## 1. Connect Live Standby MCP in 10 Seconds (Claude Desktop, Cursor, Windsurf, Antigravity)
 
@@ -21,7 +23,32 @@ Paste into your MCP client config (6 live tools in 1 endpoint at `$0.015/call`, 
 
 Or copy the full dual-config [`mcp_client_config.json`](./mcp_client_config.json) (Standby HTTP + `@apify/actors-mcp-server`).
 
-## 2. Flagship High-Demand Actors (Browser-Free 512MB, Up to 50% Volume Discounts)
+## 2. Production-Grade n8n v1 Workflow Library (8 Templates · 14 Nodes Each)
+
+Every JSON below includes **Manual + Schedule dual triggers**, a single **`Workflow_Config` Set node**, **2x HTTP retry + Fail-Closed error alerting**, **`IF` threshold filtering**, **Slack/Discord Markdown digest builder**, **Google Sheets/Notion-ready flat archive output**, and **3 color-coded Sticky Notes**:
+
+| Production Workflow | Architecture | JSON Template | Live Apify Actor |
+| :--- | :--- | :--- | :--- |
+| **Oliveyoung Global K-Beauty Price & Stock Radar** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_oliveyoung_kbeauty_price_drop_alert.json`](./n8n_oliveyoung_kbeauty_price_drop_alert.json) | [Apify Actor](https://apify.com/dazzling_apse/korean-kbeauty-oliveyoung-ranking-ingredient-intel) |
+| **Naver Blog SEO & FTC Sponsor Detector** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_naver_blog_seo_sponsor_audit.json`](./n8n_naver_blog_seo_sponsor_audit.json) | [Apify Actor](https://apify.com/dazzling_apse/korean-naver-blog-cafe-seo-scraper) |
+| **App Store & Play 1-Star Bug/Churn Radar** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_google_play_1star_pain_digest.json`](./n8n_google_play_1star_pain_digest.json) | [Apify Actor](https://apify.com/dazzling_apse/app-store-reviews-pain-points-aso-competitor-intel) |
+| **Shopify Best-Seller, Stockout & App Stack Monitor** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_shopify_bestsellers_app_stack_radar.json`](./n8n_shopify_bestsellers_app_stack_radar.json) | [Apify Actor](https://apify.com/dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor) |
+| **B2B SEO & AI-Search (/llms.txt) Readiness Auditor** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_b2b_seo_geo_audit_pipeline.json`](./n8n_b2b_seo_geo_audit_pipeline.json) | [Apify Actor](https://apify.com/dazzling_apse/b2b-seo-ai-readiness-auditor) |
+| **B2B Prospect Contact, Booking & Ad-Pixel Enricher** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_ai_agency_lead_enricher_crm.json`](./n8n_ai_agency_lead_enricher_crm.json) | [Apify Actor](https://apify.com/dazzling_apse/ai-agency-prospect-profiler) |
+| **US Stock SEC Form 4 & RSI-14 Research Digest** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_us_stock_sec_insider_screener.json`](./n8n_us_stock_sec_insider_screener.json) | [Apify Actor](https://apify.com/dazzling_apse/us-stock-sec-xbrl-insider-valuation-momentum-screener) |
+| **Polymarket vs Kalshi Cross-Venue Spread Radar** | 14 nodes (Retry + IF + Error + Archive) | [`n8n_polymarket_kalshi_odds_arbitrage_alert.json`](./n8n_polymarket_kalshi_odds_arbitrage_alert.json) | [Apify Actor](https://apify.com/dazzling_apse/polymarket-kalshi-prediction-market-odds-arbitrage) |
+
+### Quick Setup
+1. Get a free Apify API token (`$5/month` free usage included): [https://apify.com/dazzling_apse](https://apify.com/dazzling_apse)
+2. Run on self-hosted n8n or n8n Cloud: [https://n8n.io/cloud/](https://n8n.io/cloud/)
+3. Import any JSON above into n8n, set `APIFY_TOKEN` (and optional `ALERT_WEBHOOK_URL`), click **Manual_Test_Trigger** once, and activate.
+
+## 3. Agency Operations Playbook & 40% Partner Program
+
+- **Packaging these workflows for agency retainers (cost breakdown & deployment checklist):** [`AGENCY_PLAYBOOK_PRICING_GUIDE.md`](./AGENCY_PLAYBOOK_PRICING_GUIDE.md)
+- **Creators & Newsletters — Earn 40% Commission on GravityMonet Commercial Toolkits:** [`AFFILIATE_MEDIA_KIT.md`](./AFFILIATE_MEDIA_KIT.md)
+
+## 4. Flagship High-Demand Apify Actors (512 MB Browser-Free · Up to -50% Volume Discounts)
 
 | Actor | Price (Base → Diamond -50%) | Key Advantage | Apify Store URL |
 | :--- | :---: | :--- | :--- |
@@ -32,20 +59,7 @@ Or copy the full dual-config [`mcp_client_config.json`](./mcp_client_config.json
 | **Shopify Best Sellers, Stock & Price Monitor** | `$0.50/1K` → `$0.25` | True `best-selling` rank, variant `sold_out_rate_pct`, 30d new arrivals & 11 installed marketing/review apps | [View on Apify](https://apify.com/dazzling_apse/shopify-woocommerce-product-catalog-feed-extractor) |
 | **KRX Korean Stock, ETF & Dividend Screener** | `$2.00/1K` → `$1.00` | Live KOSPI/KOSDAQ/ETF NAV gap & high-dividend screener without API keys | [View on Apify](https://apify.com/dazzling_apse/korean-krx-stock-etf-dividend-screener) |
 
-## 3. Ready-to-Import n8n v1 Workflow Templates (8 Credential-Clean JSONs)
-
-Import any JSON file below into self-hosted or cloud n8n and set `APIFY_TOKEN`:
-
-1. [`n8n_oliveyoung_kbeauty_price_drop_alert.json`](./n8n_oliveyoung_kbeauty_price_drop_alert.json) — Twice-daily Oliveyoung Global Top 50 price drop & 20%+ discount radar
-2. [`n8n_naver_blog_seo_sponsor_audit.json`](./n8n_naver_blog_seo_sponsor_audit.json) — Daily Naver Blog Top-N SEO & FTC sponsored/affiliate ad mix audit
-3. [`n8n_google_play_1star_pain_digest.json`](./n8n_google_play_1star_pain_digest.json) — Daily competitor Google Play 1–2 star bug/billing pain-point digest
-4. [`n8n_shopify_bestsellers_app_stack_radar.json`](./n8n_shopify_bestsellers_app_stack_radar.json) — Daily Shopify best-sellers rank, sold-out rate & installed app monitor
-5. [`n8n_b2b_seo_geo_audit_pipeline.json`](./n8n_b2b_seo_geo_audit_pipeline.json) — Weekly B2B technical SEO & `/llms.txt` audit pipeline
-6. [`n8n_ai_agency_lead_enricher_crm.json`](./n8n_ai_agency_lead_enricher_crm.json) — On-demand domain-to-CRM contact, booking link & tech-stack enricher
-7. [`n8n_us_stock_sec_insider_screener.json`](./n8n_us_stock_sec_insider_screener.json) — Daily US stock SEC EDGAR XBRL + Form 4 insider + RSI-14 watchlist screener
-8. [`n8n_polymarket_kalshi_odds_arbitrage_alert.json`](./n8n_polymarket_kalshi_odds_arbitrage_alert.json) — Bi-hourly Polymarket vs. Kalshi cross-venue odds spread monitor
-
-## 4. Directory Manifests Included
+## 5. Directory Manifests Included
 
 - [`glama.json`](./glama.json) — Glama.ai MCP Server manifest
 - [`smithery.yaml`](./smithery.yaml) — Smithery.ai MCP registry configuration

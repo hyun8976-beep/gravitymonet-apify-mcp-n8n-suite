@@ -3,45 +3,399 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## B2B SEO & AI-Search (/llms.txt) Readiness Auditor\n**Actor:** `dazzling_apse/b2b-seo-ai-readiness-auditor` (512 MB Browser-Free)\n**Est. Unit Cost:** $2.00/1K pages (~$0.02 per 10-page domain audit)\n\n**Use Case:** Audits prospect or client domains for Schema.org JSON-LD coverage, /llms.txt AI-search readiness, robots.txt, and overall SEO score.\n**Agency Packaging Idea:** Use as an automated outbound lead-magnet audit generator or weekly client SEO regression watchdog.",
+        "width": 520,
+        "height": 235,
+        "color": 5
+      },
+      "id": "95264e69-71df-529d-9ad0-806ff531fc1b",
+      "name": "Note_Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Token:** Create a free account ($5/mo credit included) at https://apify.com/dazzling_apse and set env var `APIFY_TOKEN`.\n2. **Webhook (Optional):** Set `ALERT_WEBHOOK_URL` (Slack / Discord / Teams / Make / Custom Webhook) or edit `Workflow_Config`.\n3. **Run on Self-Hosted or n8n Cloud:** https://n8n.io/cloud/\n4. Click **Manual_Test_Trigger** once to verify live data, then toggle **Schedule_Trigger** active.\n_Links point to official GravityMonet Apify Store and n8n documentation._",
+        "width": 520,
+        "height": 235,
+        "color": 4
+      },
+      "id": "f6724b26-deca-5979-a1ca-657db73c30e2",
+      "name": "Note_Setup_Checklist",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Production Output & Error Safety\n- **Alert Path (Top):** Only rows matching `overallScore < minPassingScore OR hasLlmsTxt === false` trigger `Send_Alert_Webhook` (zero noise).\n- **Archive Path (Middle):** 100% of normalized rows flow to `Format_Archive_Rows` ready to connect to Google Sheets, Notion, Airtable, or Postgres.\n- **Fail-Closed Error Path (Bottom):** HTTP retries 2x (3s wait); persistent errors route to `Send_Error_Notice` instead of failing silently.",
+        "width": 540,
+        "height": 235,
+        "color": 6
+      },
+      "id": "a43ce4ff-eeae-5ac1-b8dc-56f9c8c4a16f",
+      "name": "Note_Routing_Safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8e086493-4329-50d7-a20f-464ca486e3f1",
+      "name": "Manual_Test_Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        310
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
         }
       },
-      "name": "Weekly SEO Audit Trigger",
+      "id": "981179b9-f81b-5a0f-8e92-062851312e4b",
+      "name": "Schedule_Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
-      "position": [220, 300]
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5721f52-12f4-534a-9067-cc6e05370b81",
+              "name": "urlsCsv",
+              "value": "https://modelcontextprotocol.io,https://apify.com",
+              "type": "string"
+            },
+            {
+              "id": "8eec71d1-2500-57ba-ac0d-1f15998f287f",
+              "name": "maxPages",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "b05a63a3-1267-56cb-b695-0c2bb9530b1a",
+              "name": "minPassingScore",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "4c74a83a-87c8-562d-af76-b09b0bd06027",
+              "name": "alertWebhookUrl",
+              "value": "={{ $env.ALERT_WEBHOOK_URL || 'https://httpbin.org/post' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6fac16f9-ddee-5060-86ce-b56026c4de79",
+      "name": "Workflow_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        390
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/dazzling_apse~b2b-seo-ai-readiness-auditor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "=https://api.apify.com/v2/acts/dazzling_apse~b2b-seo-ai-readiness-auditor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"urls\": [\"https://modelcontextprotocol.io\", \"https://apify.com\"],\n  \"maxPages\": 10,\n  \"checkRobotsAndLlmsTxt\": true,\n  \"timeoutSecs\": 15\n}"
+        "jsonBody": "={{ JSON.stringify({ urls: String($json.urlsCsv || \"https://modelcontextprotocol.io,https://apify.com\").split(\",\").map(s => s.trim()).filter(Boolean), maxPages: Number($json.maxPages || 10), checkRobotsAndLlmsTxt: true, timeoutSecs: 15 }) }}",
+        "options": {
+          "timeout": 60000
+        }
       },
-      "name": "Run Apify SEO & GEO Auditor",
+      "id": "520a5f32-952b-5dc1-910b-8ad26ec05d5b",
+      "name": "Run_Apify_Actor",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [
+        660,
+        390
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({\n  json: {\n    url: i.json.url,\n    overallScore: i.json.overall_score,\n    hasLlmsTxt: i.json.signals?.llms_txt_found,\n    jsonldTypes: i.json.signals?.jsonld_types ?? [],\n    actionItems: i.json.action_items ?? []\n  }\n}));"
+        "jsCode": "const cfg = $('Workflow_Config').first().json;\nconst minScore = Number(cfg.minPassingScore ?? 80);\nreturn $input.all().map(i => {\n  const d = i.json || {};\n  const score = Number(d.overall_score ?? 0);\n  const hasLlms = Boolean(d.signals?.llms_txt_found);\n  const reasons = [];\n  if (score < minScore) reasons.push(`Score ${score} < ${minScore}`);\n  if (!hasLlms) reasons.push('Missing /llms.txt');\n  return {\n    json: {\n      url: d.url ?? '',\n      overallScore: score,\n      hasLlmsTxt: hasLlms,\n      jsonldTypes: d.signals?.jsonld_types ?? [],\n      actionItems: d.action_items ?? [],\n      headline: `${d.url ?? 'Domain'} (GEO Score: ${score})`,\n      isAlert: reasons.length > 0,\n      alertReason: reasons.join(' | ')\n    }\n  };\n});"
       },
-      "name": "Normalize SEO & GEO Report",
+      "id": "b7043887-f9db-5b1c-917e-0e4ef6c3b54f",
+      "name": "Normalize_and_Score",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a928e0c0-0b3d-52cc-9f81-0d04468749e5",
+              "leftValue": "={{ $json.isAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0f53d973-e829-5a55-be7d-bd65f4c37ec1",
+      "name": "Check_Alert_Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst top = items.slice(0, 10);\nconst title = \"B2B SEO & AI-Search (/llms.txt) Readiness Auditor\";\nconst lines = top.map((r, idx) => `${idx + 1}. ${r.headline || r.title || r.ticker || r.domain || r.productName || r.question} — ${r.alertReason || 'Matched threshold'}`);\nconst summaryText = [\n  `**${title}** (${items.length} alert item(s) detected)`,\n  ...lines,\n  `Actor: https://apify.com/dazzling_apse/b2b-seo-ai-readiness-auditor`\n].join('\\n');\nconst webhookUrl = $('Workflow_Config').first().json.alertWebhookUrl;\nreturn [{ json: { text: summaryText, content: summaryText, alertCount: items.length, capturedAt: new Date().toISOString(), webhookUrl, topItems: top } }];"
+      },
+      "id": "fefc24f5-b198-5108-863b-2e7073e7b893",
+      "name": "Build_Executive_Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, alertCount: $json.alertCount, capturedAt: $json.capturedAt }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "78558d72-7363-51fc-800c-85b9fe63f838",
+      "name": "Send_Alert_Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const capturedAt = new Date().toISOString();\nreturn $input.all().map(i => {\n  const row = { ...i.json, capturedAt };\n  for (const [k, v] of Object.entries(row)) {\n    if (Array.isArray(v)) row[k] = v.join(', ');\n    else if (v && typeof v === 'object') row[k] = JSON.stringify(v);\n  }\n  return { json: row };\n});"
+      },
+      "id": "17af57d6-267e-5469-8ae0-252908363f55",
+      "name": "Format_Archive_Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        470
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nconst webhookUrl = $('Workflow_Config').first()?.json?.alertWebhookUrl || 'https://httpbin.org/post';\nconst actor = 'dazzling_apse/b2b-seo-ai-readiness-auditor';\nconst msg = err.message || err.error?.message || JSON.stringify(err).slice(0, 300);\nconst text = `[FAIL-CLOSED ERROR] ${actor} failed at ${new Date().toISOString()}: ${msg}`;\nreturn [{ json: { text, content: text, actor, errorMessage: msg, webhookUrl } }];"
+      },
+      "id": "dac0273e-c5c5-571b-8cfc-70c5be3413ef",
+      "name": "Format_Error_Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, content: $json.content, actor: $json.actor }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "4112943a-3a9a-57d2-8212-2db4f63ad842",
+      "name": "Send_Error_Notice",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        600
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
+  "pinData": {},
   "connections": {
-    "Weekly SEO Audit Trigger": {
-      "main": [[{ "node": "Run Apify SEO & GEO Auditor", "type": "main", "index": 0 }]]
+    "Manual_Test_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Run Apify SEO & GEO Auditor": {
-      "main": [[{ "node": "Normalize SEO & GEO Report", "type": "main", "index": 0 }]]
+    "Schedule_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow_Config": {
+      "main": [
+        [
+          {
+            "node": "Run_Apify_Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run_Apify_Actor": {
+      "main": [
+        [
+          {
+            "node": "Normalize_and_Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format_Error_Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_and_Score": {
+      "main": [
+        [
+          {
+            "node": "Check_Alert_Threshold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format_Archive_Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Alert_Threshold": {
+      "main": [
+        [
+          {
+            "node": "Build_Executive_Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build_Executive_Digest": {
+      "main": [
+        [
+          {
+            "node": "Send_Alert_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Error_Alert": {
+      "main": [
+        [
+          {
+            "node": "Send_Error_Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4095d942-9d48-58bc-b763-4206f10d6b7d",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "blueprintProvider": "GravityMonet"
+  },
+  "id": "e6de05bdcb565c",
+  "tags": [
+    {
+      "name": "gravitymonet"
+    },
+    {
+      "name": "apify"
+    },
+    {
+      "name": "seo-geo-audit"
+    }
+  ]
 }

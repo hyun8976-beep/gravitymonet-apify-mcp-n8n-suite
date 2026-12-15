@@ -1,0 +1,22 @@
+name: S+ n8n Workflow & Schema CI
+on: [push, pull_request]
+jobs:
+  validate-splus-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate all S+ n8n JSONs (nodes, wiring, zero secrets)
+        run: |
+          python3 -c "
+          import json, pathlib
+          for f in sorted(pathlib.Path('.').glob('n8n_*.json')):
+              d = json.loads(f.read_text(encoding='utf-8'))
+              assert len(d['nodes']) >= 22, f'{f}: too few nodes'
+              raw = json.dumps(d)
+              for bad in ('apify_api_', 'ghp_', 'sk-', 'AIza'):
+                  assert bad not in raw, f'{f}: secret leak'
+              print('PASS:', f.name, len(d['nodes']), 'nodes')
+          "

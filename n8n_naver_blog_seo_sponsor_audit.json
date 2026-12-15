@@ -27,7 +27,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({\n  json: {\n    keyword: i.json.source_query,\n    title: i.json.title,\n    adType: i.json.ad_type,\n    charCountNoSpace: i.json.char_count_no_space,\n    imageCount: i.json.image_count,\n    hashtags: i.json.hashtags,\n    url: i.json.url\n  }\n}));"
+        "jsCode": "return $input.all().map(i => ({\n  json: {\n    keyword: i.json.keyword_query,\n    title: i.json.title,\n    adType: i.json.ad_type,\n    charCountNoSpace: i.json.char_count_no_space,\n    imageCount: i.json.image_count,\n    hashtags: i.json.hashtags,\n    url: i.json.post_url\n  }\n}));"
       },
       "name": "Format SEO & Ad Classification",
       "type": "n8n-nodes-base.code",
